@@ -107,8 +107,65 @@ sidecar** (string equality is a correctness bug — `exp(3*x)*(2*x+3*x**2)` ≡
 solved-when-should-refuse), `error`. Gate: `wrong == 0` hard-fails CI;
 `✓ or better ≥ 90%` is the Phase-1 done bar.
 
+### D9 — The claim language must fit the maths (amendment, 2026-07-13 night)
+
+The first live run of the engine against the corpus exposed that D1's claim
+language could express only *one* shape of step — `simplify(lhs - rhs) == 0` —
+and maths has more. Each gap refused an entire class of problem, and each
+refusal was reported as the engine's mathematical judgement rather than as our
+own weakness. That made the `refused` bucket a liar, which is the one thing the
+scoreboard may not be.
+
+1. **`solution-set` relation.** `x = 2` as an `eq` claim asserts the *expression*
+   x equals the expression 2 — false for every x but 2. A correct solve-for-x
+   step therefore had no expressible claim, so every such chain exhausted and
+   refused; the corpus's quadratic was refused. lhs is `Eq(...)` in one unknown,
+   rhs the `FiniteSet` of ALL roots, decided by `solveset`.
+2. **Indefinite integrals compare up to a constant.** `∫f dx = F` *asserts*
+   `F' = f`, so F is fixed only up to an additive constant. Literal equality
+   demanded the model match SymPy's private choice of that constant (zero),
+   making `∫2x dx = x² + C` — the textbook answer — the one form guaranteed to
+   fail. Now decided by differentiating both sides. **Read from the claim's
+   shape, not from a relation the generator must remember to pick**: a label the
+   model selects is a label it can forget, and this is the difference between
+   correct-by-construction and correct-if-the-prompt-holds.
+3. **`simplify` is a semi-decision procedure.** Non-zero means "I could not show
+   this is zero", not "this is nonzero", and Tier-1's two-valued verdict
+   collapses that into `failed`. Euler's formula was the proof: `exp(I*pi/6) ==
+   sqrt(3)/2 + I/2` came back failed. Fixed with an `expand_complex` fallback.
+   Failing closed stays right — a badge we cannot defend is worse than a refusal
+   — but **every new class of true-claim-we-cannot-decide is a bug, not a limit.**
+
+D8 is amended: an antiderivative is compared to the corpus answer *up to a
+constant* (`expected.upToConstant`), or an engine answering `x**2 + C` against
+`x**2` scores `wrong` and fails the build for being right. Stated in the corpus,
+never inferred from `expected.variable` — that field merely names the argument
+and is set on 26 differentiation/ODE/Laplace answers, where an answer off by a
+constant is simply wrong. Inferring it would have silently graded those correct.
+
+### D10 — The engine must know what it was asked (amendment, 2026-07-13 night)
+
+Chain termination hung entirely on the model's `isFinal` flag. When the model
+forgot it, the loop demanded steps for a solution that was already finished,
+exhausted, and refused — observed live, discarding six verified steps ending in
+the correct antiderivative. `solve()` held only the natural-language prompt, so
+it could not tell a finished answer from a finished sub-step.
+
+The classifier now also returns the problem in SymPy form (the **goal**) — no
+extra LLM call. On exhaustion, a step is the answer iff its lhs *is* the goal
+(CAS-checked) and its rhs carries no unevaluated operator. Both halves are
+required: without the goal check, a sub-integral resolved along the way is handed
+back as the final answer. A chain that cannot prove it reached the goal still
+refuses — confidently wrong remains the one unacceptable outcome.
+
 ## Risks / Trade-offs
 
+- **ODE / Laplace claims are still unexpressible** (evidence, not speculation:
+  3/3 ODEs and 2/3 Laplace problems refused in the pre-fix baseline). "y = C·e^{2x}
+  solves this ODE" is the same shape of gap D9.1 closed for algebra — it needs a
+  `satisfies` relation (substitute and check), and a general solution's arbitrary
+  constants (`C1`, `C2`) need equality-up-to-choice-of-constants. Deliberately NOT
+  built on inference: an unsound relation is worse than a refusal. Next work.
 - **Latency**: k=3 × Tier-1 round-trips per step. Mitigation: batch verify,
   sidecar co-located, verdict cache, stream steps as they clear (perceived
   latency is per-step, not per-chain).

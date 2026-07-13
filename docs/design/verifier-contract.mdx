@@ -28,6 +28,40 @@ schema in `packages/core-domain/src/claim-chain.ts`; this document explains it.
 }
 ```
 
+## Relations
+
+A `relation` names the decision procedure the CAS will use, and a relation exists
+only once SymPy can decide it. `implies` and `approx` have no Tier-1 procedure and
+therefore always fail the gate — an unverifiable claim is never rendered.
+
+| relation | claim | decided by |
+| --- | --- | --- |
+| `eq` / `equiv` | lhs and rhs denote the same thing | `simplify(lhs - rhs) == 0`, falling back to `expand_complex` |
+| `solution-set` | lhs is `Eq(...)` in one unknown; rhs is the `FiniteSet` of ALL its roots | `solveset(lhs, x) == rhs` |
+
+Two rules are carried by the claim's **shape**, not by its label, because a relation
+the generator has to remember to pick is a relation it can forget:
+
+- **Indefinite integrals are equal up to a constant.** Where an unevaluated
+  `Integral(f, x)` appears on either side, `eq` compares the two sides by
+  differentiating them. This is what `∫f dx = F` *means* — it asserts `F' = f`, so
+  `F` is fixed only up to an additive constant. Comparing literally would demand the
+  student match SymPy's private choice of that constant (zero), making `∫2x dx =
+  x² + C` — the answer a textbook prints — the one form guaranteed to fail. A wrong
+  antiderivative still fails; a *definite* integral has a value and is compared exactly.
+- **Solving needs a set, not an equation.** `x = 2` as an `eq` claim asserts that the
+  expression `x` equals the expression `2`, which is false for every x but 2. A correct
+  solve-for-x step has no expressible `eq` claim at all, which is why the engine refused
+  quadratics until `solution-set` existed.
+
+`simplify` is a **semi-decision procedure**: a non-zero result means "I could not show
+this is zero", not "this is nonzero". The verdict enum collapses that into `failed`, so
+every claim SymPy cannot crack is charged to the student's step rather than to our own
+weakness. Failing closed is right — a badge we cannot defend is worse than a refusal —
+but each new class of true-claim-we-cannot-decide is a bug, not a limit. Euler's formula
+was one: `exp(I*pi/6) == sqrt(3)/2 + I/2` came back `failed` until the `expand_complex`
+fallback landed.
+
 ## Invariants
 
 1. **Dual encoding.** Every expression carries `latex` (display) and `canonical`

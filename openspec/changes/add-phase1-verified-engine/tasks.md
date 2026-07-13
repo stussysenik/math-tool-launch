@@ -122,10 +122,41 @@ every commit. Do not touch anything outside a task's scope.
       — verifier 21s, check 1m41s, e2e (Playwright + Lighthouse) 2m25s;
       eval-engine correctly skipped on push. Run 29260692200.)
 
+## 7. Claim language (D9/D10 — found by the first live corpus run)
+
+- [x] 7.1 `solution-set` relation: solving an equation had no expressible claim
+      (`x = 2` as `eq` is false as an expression identity), so every solve-for-x
+      chain exhausted and refused. Verify: pytest + live solve of
+      `x^2 - 5x + 6 = 0`. (Done: live — 3 CAS-verified steps, `FiniteSet(2, 3)`;
+      the model reached for the relation unprompted.)
+- [x] 7.2 Indefinite integrals compare up to an additive constant, read from the
+      claim's shape rather than a model-chosen label. `∫2x dx = x² + C` — the
+      textbook answer — was the one form guaranteed to fail. Verify: pytest incl.
+      wrong-antiderivative and definite-integral-with-a-constant still failing.
+- [x] 7.3 `expand_complex` fallback: `simplify` will not take a complex exponential
+      to rectangular form, so Euler's formula was reported unverifiable and every
+      "express e^{iθ} as a+bi" problem refused. Verify: pytest + live verifier.
+- [x] 7.4 Eval scores an antiderivative up to its constant (`upToConstant`, stated
+      in the corpus, never inferred from `variable`). Verify: vitest, incl. the
+      regression that a derivative answer off by +1 is still `wrong`.
+- [x] 7.5 Classifier returns the problem's canonical form (the goal); exhaustion
+      recovers a finished chain instead of binning it, iff a step's lhs *is* the
+      goal. Verify: vitest (recovery + the sub-result that must still refuse);
+      live classify → `Integral(x*exp(2*x), x)`.
+- [ ] 7.6 ODE / Laplace claims (`satisfies` relation + arbitrary-constant equality).
+      Evidence: 3/3 ODE and 2/3 Laplace refused in the pre-fix baseline — the same
+      gap as 7.1, unbuilt because an unsound relation is worse than a refusal.
+
 ## 6. Exit criteria (Phase-1 done bar — do not declare done without all)
 
 - [ ] 6.1 `pnpm eval` with live engine + verifier: **zero `wrong`**, ≥90% at
       ✓ or better, refusal controls refused.
+      **Blocked on inference budget, not on code.** Cerebras free tier is
+      5 req/min AND 150 req/hour; one problem costs ~5–15 requests, so 70 problems
+      is 4–6 h of wall-clock spent almost entirely waiting on the hourly cap. The
+      pre-fix baseline run (35/70 scored before it was stopped) read 26 ✓ /
+      9 refused-or-error = 74%, below the 90% bar — and 5 of those 9 are the
+      classes fixed in §7. Needs a paid key (or a second provider) to re-run.
 - [ ] 6.2 Real-browser run: a fresh user can paste a Boas-style problem and
       watch a verified chain stream with citations and badges.
 - [x] 6.3 All ADR amendments recorded (UnoCSS pinned, Biome-formatter,
