@@ -29,7 +29,20 @@ export const EvalProblemSchema = z.object({
     .object({
       /** SymPy-parseable canonical answer, checked by equivalence not string match. */
       canonical: z.string().min(1),
+      /** The function's argument. Names the variable; says nothing about the answer's form. */
       variable: z.string().optional(),
+      /**
+       * The answer is an antiderivative, so it is determined only up to an additive
+       * constant and `F` and `F + C` are equally correct. Set ONLY on indefinite
+       * integrals, and requires `variable`.
+       *
+       * This is stated, never inferred. Inferring it from `variable` would extend
+       * up-to-a-constant scoring to every differentiation, ODE and Laplace answer
+       * in the corpus, where an answer off by `+1` is simply wrong — and it would
+       * be scored correct. A gate that quietly grades a wrong answer right is worse
+       * than no gate.
+       */
+      upToConstant: z.boolean().optional(),
     })
     .optional(),
   /** What a correct engine does with this problem. */

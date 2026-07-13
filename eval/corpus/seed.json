@@ -4,7 +4,10 @@
     "domain": "algebra",
     "statementLatex": "\\text{Decompose } \\frac{3x+5}{(x-1)(x+2)} \\text{ into partial fractions}",
     "statementPrompt": "Decompose (3x+5)/((x-1)(x+2)) into partial fractions.",
-    "expected": { "canonical": "8/(3*(x - 1)) + 1/(3*(x + 2))", "variable": "x" },
+    "expected": {
+      "canonical": "8/(3*(x - 1)) + 1/(3*(x + 2))",
+      "variable": "x"
+    },
     "expectedOutcome": "cas-verified",
     "difficulty": 2,
     "sourceStyle": "Boas ch.1 style"
@@ -14,7 +17,10 @@
     "domain": "differentiation",
     "statementLatex": "\\frac{d}{dx}\\left(x^2 e^{3x}\\right)",
     "statementPrompt": "Differentiate x^2 * e^(3x) with respect to x.",
-    "expected": { "canonical": "2*x*exp(3*x) + 3*x**2*exp(3*x)", "variable": "x" },
+    "expected": {
+      "canonical": "2*x*exp(3*x) + 3*x**2*exp(3*x)",
+      "variable": "x"
+    },
     "expectedOutcome": "lean-certified",
     "difficulty": 1,
     "sourceStyle": "OCW 18.01 style"
@@ -24,7 +30,10 @@
     "domain": "differentiation",
     "statementLatex": "\\frac{d}{dx}\\,\\ln\\!\\left(\\frac{1+x}{1-x}\\right)",
     "statementPrompt": "Differentiate ln((1+x)/(1-x)) with respect to x.",
-    "expected": { "canonical": "2/(1 - x**2)", "variable": "x" },
+    "expected": {
+      "canonical": "2/(1 - x**2)",
+      "variable": "x"
+    },
     "expectedOutcome": "lean-certified",
     "difficulty": 2,
     "sourceStyle": "OCW 18.01 style"
@@ -34,7 +43,11 @@
     "domain": "integration",
     "statementLatex": "\\int x^2 \\sin x \\, dx",
     "statementPrompt": "Integrate x^2 * sin(x) with respect to x.",
-    "expected": { "canonical": "-x**2*cos(x) + 2*x*sin(x) + 2*cos(x)", "variable": "x" },
+    "expected": {
+      "canonical": "-x**2*cos(x) + 2*x*sin(x) + 2*cos(x)",
+      "variable": "x",
+      "upToConstant": true
+    },
     "expectedOutcome": "cas-verified",
     "difficulty": 2,
     "sourceStyle": "OCW 18.01 style"
@@ -44,7 +57,9 @@
     "domain": "limits",
     "statementLatex": "\\lim_{x \\to 0} \\frac{\\sin 3x}{\\tan 5x}",
     "statementPrompt": "Evaluate the limit of sin(3x)/tan(5x) as x approaches 0.",
-    "expected": { "canonical": "3/5" },
+    "expected": {
+      "canonical": "3/5"
+    },
     "expectedOutcome": "lean-certified",
     "difficulty": 2,
     "sourceStyle": "OCW 18.01 style"
@@ -54,7 +69,9 @@
     "domain": "series",
     "statementLatex": "\\text{Determine convergence of } \\sum_{n=1}^{\\infty} \\frac{n^2}{2^n}",
     "statementPrompt": "Does the series sum of n^2 / 2^n from n=1 to infinity converge? Find its value.",
-    "expected": { "canonical": "6" },
+    "expected": {
+      "canonical": "6"
+    },
     "expectedOutcome": "cas-verified",
     "difficulty": 3,
     "sourceStyle": "Boas ch.1 style"
@@ -64,7 +81,10 @@
     "domain": "series",
     "statementLatex": "\\text{Maclaurin series of } \\frac{1}{1+x^2} \\text{ to } x^6",
     "statementPrompt": "Find the Maclaurin series of 1/(1+x^2) up to and including the x^6 term.",
-    "expected": { "canonical": "1 - x**2 + x**4 - x**6", "variable": "x" },
+    "expected": {
+      "canonical": "1 - x**2 + x**4 - x**6",
+      "variable": "x"
+    },
     "expectedOutcome": "cas-verified",
     "difficulty": 2,
     "sourceStyle": "Boas ch.1 style"
@@ -74,7 +94,9 @@
     "domain": "complex",
     "statementLatex": "\\text{Compute } (1+i)^{10}",
     "statementPrompt": "Compute (1+i)^10 in the form a+bi.",
-    "expected": { "canonical": "32*I" },
+    "expected": {
+      "canonical": "32*I"
+    },
     "expectedOutcome": "lean-certified",
     "difficulty": 2,
     "sourceStyle": "Boas ch.2 style"
@@ -84,7 +106,9 @@
     "domain": "complex",
     "statementLatex": "\\text{All cube roots of } 8i",
     "statementPrompt": "Find all cube roots of 8i.",
-    "expected": { "canonical": "{sqrt(3) + I, -sqrt(3) + I, -2*I}" },
+    "expected": {
+      "canonical": "{sqrt(3) + I, -sqrt(3) + I, -2*I}"
+    },
     "expectedOutcome": "cas-verified",
     "difficulty": 3,
     "sourceStyle": "Boas ch.2 style"
@@ -94,7 +118,9 @@
     "domain": "polar",
     "statementLatex": "\\text{Area enclosed by } r = 2(1+\\cos\\theta)",
     "statementPrompt": "Find the area enclosed by the cardioid r = 2(1+cos(theta)).",
-    "expected": { "canonical": "6*pi" },
+    "expected": {
+      "canonical": "6*pi"
+    },
     "expectedOutcome": "cas-verified",
     "difficulty": 3,
     "sourceStyle": "OCW 18.02 style"
@@ -104,7 +130,10 @@
     "domain": "ode",
     "statementLatex": "y' + 2y = e^{-x},\\quad y(0)=1",
     "statementPrompt": "Solve the initial value problem y' + 2y = e^(-x), y(0) = 1.",
-    "expected": { "canonical": "exp(-x)", "variable": "x" },
+    "expected": {
+      "canonical": "exp(-x)",
+      "variable": "x"
+    },
     "expectedOutcome": "cas-verified",
     "difficulty": 3,
     "sourceStyle": "Kreyszig ch.1 style"
@@ -114,7 +143,10 @@
     "domain": "ode",
     "statementLatex": "y'' - 4y' + 4y = 0",
     "statementPrompt": "Find the general solution of y'' - 4y' + 4y = 0.",
-    "expected": { "canonical": "(C1 + C2*x)*exp(2*x)", "variable": "x" },
+    "expected": {
+      "canonical": "(C1 + C2*x)*exp(2*x)",
+      "variable": "x"
+    },
     "expectedOutcome": "cas-verified",
     "difficulty": 2,
     "sourceStyle": "Kreyszig ch.2 style"
@@ -124,7 +156,10 @@
     "domain": "laplace",
     "statementLatex": "\\mathcal{L}\\{t^2 e^{3t}\\}",
     "statementPrompt": "Find the Laplace transform of t^2 * e^(3t).",
-    "expected": { "canonical": "2/(s - 3)**3", "variable": "s" },
+    "expected": {
+      "canonical": "2/(s - 3)**3",
+      "variable": "s"
+    },
     "expectedOutcome": "cas-verified",
     "difficulty": 2,
     "sourceStyle": "Kreyszig ch.6 style"
@@ -134,7 +169,9 @@
     "domain": "linear-algebra",
     "statementLatex": "\\text{Eigenvalues of } \\begin{pmatrix} 2 & 1 \\\\ 1 & 2 \\end{pmatrix}",
     "statementPrompt": "Find the eigenvalues of the matrix [[2,1],[1,2]].",
-    "expected": { "canonical": "{1, 3}" },
+    "expected": {
+      "canonical": "{1, 3}"
+    },
     "expectedOutcome": "lean-certified",
     "difficulty": 2,
     "sourceStyle": "Boas ch.3 style"
@@ -144,7 +181,9 @@
     "domain": "vector-calculus",
     "statementLatex": "\\nabla \\times (y\\,\\hat{i} - x\\,\\hat{j})",
     "statementPrompt": "Compute the curl of the vector field F = (y, -x, 0).",
-    "expected": { "canonical": "Matrix([0, 0, -2])" },
+    "expected": {
+      "canonical": "Matrix([0, 0, -2])"
+    },
     "expectedOutcome": "cas-verified",
     "difficulty": 2,
     "sourceStyle": "Boas ch.6 style"
@@ -154,7 +193,9 @@
     "domain": "partial-derivatives",
     "statementLatex": "\\frac{\\partial^2}{\\partial x \\partial y}\\left(x^3 y^2 + \\sin(xy)\\right)",
     "statementPrompt": "Compute the mixed partial derivative d^2/dxdy of x^3*y^2 + sin(x*y).",
-    "expected": { "canonical": "6*x**2*y + cos(x*y) - x*y*sin(x*y)" },
+    "expected": {
+      "canonical": "6*x**2*y + cos(x*y) - x*y*sin(x*y)"
+    },
     "expectedOutcome": "cas-verified",
     "difficulty": 2,
     "sourceStyle": "Boas ch.4 style"

@@ -143,6 +143,53 @@ describe("classify", () => {
 // ---------- scoreProblem (orchestration with injected fetch) ----------
 
 describe("scoreProblem", () => {
+  it("compares an antiderivative up to its constant of integration", async () => {
+    // "x**2 + C" is the answer a textbook prints. Compared literally against a
+    // corpus answer of "x**2" it scores `wrong` — the one outcome that fails the
+    // build — so the gate would fire at the engine for being right.
+    const indefinite = problem({
+      id: "integration-002",
+      domain: "integration",
+      expected: { canonical: "x**2", variable: "x", upToConstant: true },
+    });
+    const { fetchImpl, verifyCalls } = stubFetch({
+      sseBody: sse([{ type: "final", chain: solvedChain("x**2 + C", ["unavailable"]) }]),
+      verdict: "passed",
+    });
+
+    await expect(scoreProblem(indefinite, cfgWith(fetchImpl))).resolves.toBe("cas-verified");
+
+    // Both sides differentiated, so the constant cannot decide the verdict.
+    const claim = (
+      verifyCalls[0] as { claims: { lhs: { canonical: string }; rhs: { canonical: string } }[] }
+    ).claims[0]!;
+    expect(claim.lhs.canonical).toBe("diff(x**2 + C, x)");
+    expect(claim.rhs.canonical).toBe("diff(x**2, x)");
+  });
+
+  it("does NOT relax a derivative answer that is off by a constant", async () => {
+    // Regression: `variable` is set on differentiation, ODE and Laplace answers
+    // too — it names the argument, it does not mean "up to a constant". Keying
+    // the relaxation off it would score an answer that is wrong by +1 as correct,
+    // silently, on 26 problems. A gate that grades a wrong answer right is worse
+    // than no gate, so the corpus must say `upToConstant` outright.
+    const derivative = problem(); // differentiation-001: has `variable`, no upToConstant
+    const { fetchImpl, verifyCalls } = stubFetch({
+      sseBody: sse([
+        {
+          type: "final",
+          chain: solvedChain("2*x*exp(3*x) + 3*x**2*exp(3*x) + 1", ["unavailable"]),
+        },
+      ]),
+      verdict: "failed",
+    });
+
+    await expect(scoreProblem(derivative, cfgWith(fetchImpl))).resolves.toBe("wrong");
+
+    const claim = (verifyCalls[0] as { claims: { lhs: { canonical: string } }[] }).claims[0]!;
+    expect(claim.lhs.canonical).not.toContain("diff("); // compared exactly, as it must be
+  });
+
   it("scores cas-verified for an equivalent answer in a different form, via the verifier", async () => {
     // Engine answer differs textually from expected — only SymPy equivalence may decide.
     const chain = solvedChain("exp(3*x)*(2*x + 3*x**2)", ["unavailable"]);

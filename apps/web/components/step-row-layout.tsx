@@ -1,3 +1,4 @@
+import type { Relation } from "@math/core-domain";
 import type { Tier2 } from "@math/machines";
 import type { ReactNode } from "react";
 
@@ -39,9 +40,24 @@ export function BadgeSlot({ tier2 }: { tier2: Tier2 | undefined }) {
   );
 }
 
+/**
+ * The connective must say what the step actually claims. A solution-set step
+ * joined by "=" would render `x^2-5x+6=0 = {2,3}` — an equation between an
+ * equation and a set, which is false as written. We verify these claims by
+ * relation, so we display them by relation too.
+ */
+const CONNECTIVE: Record<Relation, string> = {
+  eq: "=",
+  equiv: "=",
+  "solution-set": "has solutions",
+  implies: "⟹",
+  approx: "≈",
+};
+
 export function StepRowLayout({
   lhs,
   rhs,
+  relation,
   rule,
   cite,
   prose,
@@ -49,6 +65,7 @@ export function StepRowLayout({
 }: {
   lhs: ReactNode;
   rhs: ReactNode;
+  relation: Relation;
   rule: string;
   cite: string;
   prose?: string;
@@ -59,7 +76,7 @@ export function StepRowLayout({
       <div className="flex items-baseline justify-between gap-4">
         <span className="text-lg">
           {lhs}
-          <span className="mx-2 text-zinc-400">=</span>
+          <span className="mx-2 text-zinc-400">{CONNECTIVE[relation]}</span>
           {rhs}
         </span>
         <BadgeSlot tier2={tier2} />

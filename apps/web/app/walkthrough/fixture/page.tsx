@@ -55,6 +55,7 @@ export default function WalkthroughFixturePage() {
               key={s.id}
               lhs={<Tex latex={s.claim.lhs.latex} />}
               rhs={<Tex latex={s.claim.rhs.latex} />}
+              relation={s.claim.relation}
               rule={s.justification.rule}
               cite={s.justification.cite}
               prose={s.prose}

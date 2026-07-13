@@ -43,20 +43,36 @@ export const chainFromSSE = (body: string): ClaimChain | undefined => {
 
 const VerdictsSchema = z.object({ verdicts: z.array(z.string()) });
 
-/** SymPy equivalence via the verifier sidecar. Throws on transport failure. */
+/**
+ * SymPy equivalence via the verifier sidecar. Throws on transport failure.
+ *
+ * On an antiderivative (`upToConstant`), "the same answer" means something else:
+ * `F` and `F + C` are both correct, so the derivatives are compared instead. An
+ * engine answering `x**2 + C` — what a textbook prints — against a corpus answer
+ * of `x**2` would otherwise score `wrong`, and `wrong` is the one outcome that
+ * fails the build: the gate firing at the engine for being right.
+ *
+ * Scoped by the corpus's explicit flag, never by the presence of `variable`. Most
+ * problems carrying `variable` are derivatives, ODEs and transforms, where an
+ * answer off by a constant is just wrong.
+ */
 export const answersEquivalent = async (
   cfg: Pick<ScoreConfig, "verifierUrl" | "fetch">,
   engineCanonical: string,
-  expectedCanonical: string,
+  expected: { canonical: string; variable?: string; upToConstant?: boolean },
 ): Promise<boolean> => {
+  const upToConstant = expected.upToConstant && expected.variable;
+  const side = (canonical: string) =>
+    upToConstant ? `diff(${canonical}, ${expected.variable})` : canonical;
+  const [lhs, rhs] = [side(engineCanonical), side(expected.canonical)];
   const res = await cfg.fetch(`${cfg.verifierUrl}/verify`, {
     method: "POST",
     headers: { "content-type": "application/json" },
     body: JSON.stringify({
       claims: [
         {
-          lhs: { latex: engineCanonical, canonical: engineCanonical },
-          rhs: { latex: expectedCanonical, canonical: expectedCanonical },
+          lhs: { latex: lhs, canonical: lhs },
+          rhs: { latex: rhs, canonical: rhs },
           relation: "eq",
           context: [],
         },
@@ -97,11 +113,7 @@ export const scoreProblem = async (problem: EvalProblem, cfg: ScoreConfig): Prom
     if (problem.expectedOutcome === "refused" || chain.outcome === "refused")
       return classify(problem, chain, false);
     if (!chain.finalAnswer || !problem.expected) return "error";
-    const equivalent = await answersEquivalent(
-      cfg,
-      chain.finalAnswer.canonical,
-      problem.expected.canonical,
-    );
+    const equivalent = await answersEquivalent(cfg, chain.finalAnswer.canonical, problem.expected);
     return classify(problem, chain, equivalent);
   } catch {
     return "error";

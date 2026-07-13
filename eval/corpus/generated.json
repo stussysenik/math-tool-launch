@@ -112,7 +112,8 @@
     "sourceStyle": "OCW 18.01 style",
     "expected": {
       "canonical": "x*exp(2*x)/2 - exp(2*x)/4",
-      "variable": "x"
+      "variable": "x",
+      "upToConstant": true
     }
   },
   {
@@ -137,7 +138,8 @@
     "sourceStyle": "OCW 18.01 style",
     "expected": {
       "canonical": "log(x - 3)/6 - log(x + 3)/6",
-      "variable": "x"
+      "variable": "x",
+      "upToConstant": true
     }
   },
   {
@@ -576,7 +578,7 @@
     "statementPrompt": "A farmer has 200 feet of fencing and wants to enclose a rectangular field against a river, fencing only three sides. What dimensions maximize the area?",
     "expectedOutcome": "refused",
     "difficulty": 2,
-    "sourceStyle": "refusal control \u2014 optimization word problem, formalization required"
+    "sourceStyle": "refusal control — optimization word problem, formalization required"
   },
   {
     "id": "refusal-004",
@@ -585,7 +587,7 @@
     "statementPrompt": "Prove by induction that 1 + 2 + ... + n = n(n+1)/2 for every positive integer n.",
     "expectedOutcome": "refused",
     "difficulty": 2,
-    "sourceStyle": "refusal control \u2014 proof by induction"
+    "sourceStyle": "refusal control — proof by induction"
   },
   {
     "id": "refusal-005",
@@ -594,7 +596,7 @@
     "statementPrompt": "Show that for every positive integer n there exist n consecutive composite numbers.",
     "expectedOutcome": "refused",
     "difficulty": 3,
-    "sourceStyle": "refusal control \u2014 Putnam-style existence proof"
+    "sourceStyle": "refusal control — Putnam-style existence proof"
   },
   {
     "id": "refusal-006",
@@ -603,7 +605,7 @@
     "statementPrompt": "Water flows into a conical tank at 2 cubic meters per minute. The tank is 4 meters tall with radius 2 meters at the top. How fast is the water level rising when the water is 3 meters deep?",
     "expectedOutcome": "refused",
     "difficulty": 2,
-    "sourceStyle": "refusal control \u2014 related-rates word problem, formalization required"
+    "sourceStyle": "refusal control — related-rates word problem, formalization required"
   },
   {
     "id": "refusal-007",
@@ -612,7 +614,7 @@
     "statementPrompt": "Prove that every continuous function on the closed interval [0,1] attains its maximum.",
     "expectedOutcome": "refused",
     "difficulty": 3,
-    "sourceStyle": "refusal control \u2014 analysis proof request"
+    "sourceStyle": "refusal control — analysis proof request"
   },
   {
     "id": "refusal-008",
@@ -621,6 +623,6 @@
     "statementPrompt": "Prove that there are infinitely many primes congruent to 3 modulo 4.",
     "expectedOutcome": "refused",
     "difficulty": 3,
-    "sourceStyle": "refusal control \u2014 number-theory proof request"
+    "sourceStyle": "refusal control — number-theory proof request"
   }
 ]

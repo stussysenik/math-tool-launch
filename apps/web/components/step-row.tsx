@@ -19,6 +19,7 @@ export function StepRow({
     <StepRowLayout
       lhs={<MathExpr latex={step.claim.lhs.latex} />}
       rhs={<MathExpr latex={step.claim.rhs.latex} />}
+      relation={step.claim.relation}
       rule={step.justification.rule}
       cite={step.justification.cite}
       prose={showProse ? step.prose : undefined}
