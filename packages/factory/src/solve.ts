@@ -32,6 +32,44 @@ const toStep = (id: string, index: number, candidate: Candidate): Step => ({
   verification: { tier0Parsed: true, tier1Cas: "passed", tier2Lean: "pending" },
 });
 
+/** SymPy class forms that survive sympify unevaluated. An answer still holding one is not an answer. */
+const UNEVALUATED = /\b(?:Integral|Derivative|Limit|Sum|Product)\s*\(/;
+
+/**
+ * Has the chain already answered the question?
+ *
+ * `isFinal` is the model's to set, and it is the only thing that ends a chain. When
+ * the model forgets, the loop keeps demanding new steps for a solution that is
+ * already finished, exhausts its rounds, and refuses — discarding a complete,
+ * verified answer. Seen live: six verified steps ending in the correct
+ * antiderivative, thrown away as "every candidate step failed machine verification".
+ *
+ * So on exhaustion we ask the chain instead of the model. A step is the answer iff
+ * its lhs *is* the goal — CAS-checked, never string-matched — and its rhs no longer
+ * carries an unevaluated operator. Both halves are load-bearing: drop the goal check
+ * and `Integral(exp(2*x), x) = exp(2*x)/2`, a sub-integral resolved along the way,
+ * gets handed back as the answer to `∫x·e^(2x) dx`. Confidently wrong is the one
+ * thing this engine may never be, so a chain that cannot prove it reached the goal
+ * still refuses.
+ */
+const answeringStep = async (
+  goal: string,
+  steps: Step[],
+  verifier: Verifier,
+): Promise<Step | undefined> => {
+  const closed = steps.filter((s) => !UNEVALUATED.test(s.claim.rhs.canonical));
+  if (goal === "" || closed.length === 0) return undefined;
+
+  const claims: Claim[] = closed.map((s) => ({
+    lhs: { latex: goal, canonical: goal },
+    rhs: s.claim.lhs,
+    relation: "eq",
+    context: [],
+  }));
+  const verdicts = await verifier.verify(claims).catch(() => [] as const);
+  return closed.findLast((_, i) => verdicts[i] === "passed"); // the last, not the first: sub-results come earlier
+};
+
 /**
  * Verifier-guided rejection sampling (design D1): k candidates per edge, one
  * batch Tier-1 call, first pass streams, failed edges resample ≤MAX_ROUNDS,
@@ -83,6 +121,24 @@ export async function* solve(problem: string, deps: FactoryDeps): AsyncIterable<
     }
 
     if (winner === undefined) {
+      // Before refusing: the model may simply have run out of steps to take
+      // because the chain is already finished.
+      if (!generationFailed) {
+        const answer = await answeringStep(classification.goal, steps, deps.verifier);
+        if (answer) {
+          yield {
+            type: "final",
+            chain: ClaimChainSchema.parse({
+              problemId: id,
+              outcome: "solved",
+              steps,
+              finalAnswer: answer.claim.rhs,
+            }),
+          };
+          return;
+        }
+      }
+
       // Distinguish the two ways an edge can fail. Conflating them would have
       // the engine blame the verifier for a generator outage — the exact kind
       // of unearned claim this system exists to refuse to make.

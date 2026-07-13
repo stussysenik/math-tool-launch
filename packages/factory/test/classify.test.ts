@@ -3,7 +3,7 @@ import { Effect } from "effect";
 import { classify } from "../src/classify";
 import { scriptedModel } from "./helpers";
 
-const run = (problem: string, model = scriptedModel([{ category: "computational" }])) =>
+const run = (problem: string, model = scriptedModel([{ category: "computational", goal: "" }])) =>
   Effect.runPromise(classify(problem, model)).then((c) => ({ c, model }));
 
 describe("classify", () => {
@@ -18,7 +18,7 @@ describe("classify", () => {
   });
 
   it("refuses refusal-001 (word problem) via LLM verdict", async () => {
-    const model = scriptedModel([{ category: "word-problem" }]);
+    const model = scriptedModel([{ category: "word-problem", goal: "" }]);
     const c = await Effect.runPromise(
       classify(
         "A train leaves Boston at 60 mph while another leaves Chicago at 80 mph; when do they meet?",
@@ -57,7 +57,7 @@ describe("classify", () => {
   });
 
   it("refuses an apples word problem via LLM verdict", async () => {
-    const model = scriptedModel([{ category: "word-problem" }]);
+    const model = scriptedModel([{ category: "word-problem", goal: "" }]);
     const c = await Effect.runPromise(
       classify("Ana buys 3 apples a day for a week; how many does she have?", model),
     );

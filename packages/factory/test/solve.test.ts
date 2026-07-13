@@ -3,7 +3,15 @@ import { ClaimChainSchema } from "@math/core-domain";
 import type { FactoryEvent } from "../src/events";
 import { MAX_ROUNDS, solve } from "../src/solve";
 import { MockLanguageModelV4 } from "ai/test";
-import { candidate, computational, jsonResult, scriptedModel, scriptedVerifier } from "./helpers";
+import {
+  candidate,
+  computational,
+  computationalGoal,
+  jsonResult,
+  scriptedModel,
+  scriptedVerifier,
+  stepCandidate,
+} from "./helpers";
 
 const collect = async (iter: AsyncIterable<FactoryEvent>) => {
   const events: FactoryEvent[] = [];
@@ -72,7 +80,7 @@ describe("solve — verifier-guided rejection sampling", () => {
   });
 
   it("refuses word problems before any generation or verification", async () => {
-    const model = scriptedModel([{ category: "word-problem" }]);
+    const model = scriptedModel([{ category: "word-problem", goal: "" }]);
     const verifier = scriptedVerifier([]);
 
     const events = await collect(solve("A train leaves Boston...", { model, verifier }));
@@ -105,6 +113,90 @@ describe("solve — verifier-guided rejection sampling", () => {
     expect(refusal.chain.refusalReason).not.toContain("failed machine verification");
     // the CAS was never consulted, so nothing may be attributed to it
     expect(verifier.verifyCalls).toHaveLength(0);
+  });
+
+  it("recovers a finished chain the model forgot to mark final", async () => {
+    // Live failure: six verified steps ending in the correct antiderivative, and
+    // the engine refused — the model never set isFinal, so the loop kept asking
+    // for steps that did not exist, exhausted, and binned a complete solution.
+    const goal = "Integral(x*exp(2*x), x)";
+    const answer = "x*exp(2*x)/2 - exp(2*x)/4";
+    const model = scriptedModel([
+      computationalGoal(goal),
+      { candidates: [stepCandidate(goal, answer)] }, // isFinal never set
+    ]);
+    // edge 1 passes; the next edge fails all MAX_ROUNDS (nothing left to prove);
+    // the final batch is the goal check, which matches step 1's lhs.
+    const verifier = scriptedVerifier([["passed"], ["failed"], ["failed"], ["failed"], ["passed"]]);
+
+    const events = await collect(solve("Integrate x*e^(2x)", { model, verifier }));
+
+    const final = events.at(-1)!;
+    if (final.type !== "final") throw new Error(`expected final, got ${final.type}`);
+    expect(final.chain.outcome).toBe("solved");
+    expect(final.chain.finalAnswer?.canonical).toBe(answer);
+    // the goal was CAS-checked against the step's lhs, not string-matched
+    expect(verifier.verifyCalls.at(-1)![0]!.lhs.canonical).toBe(goal);
+  });
+
+  it("refuses rather than hand back a sub-result it never proved was the answer", async () => {
+    // The dangerous half. The chain resolves a *sub*-integral — closed-form rhs,
+    // but its lhs is not the goal. Recovering it would answer "∫x·e^(2x) dx" with
+    // "e^(2x)/2": confidently, verifiably, wrong. It must refuse instead.
+    const goal = "Integral(x*exp(2*x), x)";
+    const model = scriptedModel([
+      computationalGoal(goal),
+      { candidates: [stepCandidate("Integral(exp(2*x), x)", "exp(2*x)/2")] },
+    ]);
+    const verifier = scriptedVerifier([
+      ["passed"],
+      ["failed"],
+      ["failed"],
+      ["failed"],
+      ["failed"], // goal check: the sub-integral's lhs is NOT the goal
+    ]);
+
+    const events = await collect(solve("Integrate x*e^(2x)", { model, verifier }));
+
+    const last = events.at(-1)!;
+    if (last.type !== "refusal") throw new Error(`expected refusal, got ${last.type}`);
+    expect(JSON.stringify(events)).not.toContain('"finalAnswer"');
+  });
+
+  it("carries a non-eq relation through to the verifier and the final chain", async () => {
+    // The verifier dispatches its decision procedure on `relation`, and the
+    // verdict cache keys on it. If the pipeline flattens a solution-set step
+    // back to `eq` anywhere in between, a correct solve-for-x is checked as
+    // "the expression x equals the expression 2" and refused — the bug that
+    // made the engine refuse x^2 - 5x + 6 = 0.
+    const model = scriptedModel([
+      computational,
+      {
+        candidates: [
+          {
+            claim: {
+              lhs: { latex: "x^2 - 5x + 6 = 0", canonical: "Eq(x**2 - 5*x + 6, 0)" },
+              rhs: { latex: "\\{2, 3\\}", canonical: "FiniteSet(2, 3)" },
+              relation: "solution-set",
+              context: [],
+            },
+            justification: { rule: "poly.factor_roots", cite: "Zero-product property" },
+            prose: "Factor and read off the roots.",
+            isFinal: true,
+          },
+        ],
+      },
+    ]);
+    const verifier = scriptedVerifier([["passed"]]);
+
+    const events = await collect(solve("Solve x^2 - 5x + 6 = 0", { model, verifier }));
+
+    expect(verifier.verifyCalls[0]![0]!.relation).toBe("solution-set");
+    const final = events.at(-1)!;
+    if (final.type !== "final") throw new Error("expected final");
+    expect(final.chain.outcome).toBe("solved");
+    expect(final.chain.steps[0]!.claim.relation).toBe("solution-set");
+    expect(ClaimChainSchema.safeParse(final.chain).success).toBe(true);
   });
 
   it("badge event settles at unavailable while /certify is honest-unavailable", async () => {

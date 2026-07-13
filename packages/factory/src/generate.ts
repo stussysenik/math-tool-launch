@@ -19,7 +19,7 @@ const CandidateSchema = z.object({
   claim: z.object({
     lhs: z.object({ latex: z.string(), canonical: z.string() }),
     rhs: z.object({ latex: z.string(), canonical: z.string() }),
-    relation: z.enum(["eq", "equiv"]),
+    relation: z.enum(["eq", "equiv", "solution-set"]),
     context: z.array(z.string()),
   }),
   justification: z.object({ rule: z.string(), cite: z.string() }),
@@ -34,17 +34,28 @@ const ProposalSchema = z.object({
 
 const SYSTEM = `You produce ONE next step of a verified mathematical solution, as 3 candidate variants.
 
-Every claim is checked by a CAS as: simplify(lhs.doit() - rhs.doit()) == 0.
-A claim that is not a TRUE EQUATION is rejected and your step is thrown away.
+Every claim is machine-checked by a CAS. A claim that is not TRUE is rejected and
+your step is thrown away.
+
+Relations:
+- "eq" — a rewrite: lhs and rhs denote the same thing. The default.
+- "solution-set" — solving an equation for its unknown. lhs MUST be Eq(expr, expr)
+  with exactly ONE unknown; rhs MUST be the FiniteSet of ALL its solutions, e.g.
+  FiniteSet(2, 3). Writing "x" = "2" as an "eq" claim asserts that the expression x
+  equals the expression 2 — false, and it will be rejected. A missing or spurious
+  root also fails.
 
 Rules:
 - "canonical" fields MUST be valid SymPy expressions (e.g. "2*x*exp(3*x)", never LaTeX).
+- "latex" fields MUST be LaTeX for display, never SymPy source. Write
+  "(x-2)(x-3) = 0", not "(x - 2)*(x - 3) = 0" — the asterisks render literally.
 - lhs MUST carry the operator, not the bare function. To take a derivative, the
   lhs is diff(f, x) — NOT f. Writing "x**2*exp(3*x)" = "2*x*exp(3*x) + 3*x**2*exp(3*x)"
   claims a function equals its own derivative: false, and it will be rejected.
   Use diff(f, x), Integral(f, x), Limit(f, x, a), Sum(f, (n, a, b)).
-- Do NOT add an integration constant. Integral(x*exp(x), x) == exp(x)*(x - 1) is
-  what the CAS evaluates; "+ C" makes the difference a free symbol and fails.
+- For an INDEFINITE integral, write the constant of integration: Integral(2*x, x) =
+  x**2 + C. Equality there is checked by differentiating both sides, so "+ C" is
+  correct and costs you nothing. (A definite integral has a value — no constant.)
 - Keep steps small: one rule application per step.
 - "justification.rule" is a machine id like "deriv.product_rule"; "cite" is the human-facing theorem/definition name.
 - Set "isFinal": true only when rhs is the fully simplified final answer.

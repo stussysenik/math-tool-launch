@@ -56,4 +56,19 @@ export const candidate = (rhsCanonical: string, isFinal = false) => ({
   isFinal,
 });
 
-export const computational = { category: "computational" };
+/** Classifier verdict. Empty `goal` = no goal known, so exhaustion cannot recover. */
+export const computational = { category: "computational", goal: "" };
+export const computationalGoal = (goal: string) => ({ category: "computational", goal });
+
+/** A candidate that rewrites an explicit lhs — for chains where the lhs matters. */
+export const stepCandidate = (lhs: string, rhs: string, isFinal = false) => ({
+  claim: {
+    lhs: { latex: lhs, canonical: lhs },
+    rhs: { latex: rhs, canonical: rhs },
+    relation: "eq" as const,
+    context: [],
+  },
+  justification: { rule: "integ.by_parts", cite: "Integration by parts" },
+  prose: "",
+  isFinal,
+});
