@@ -1,0 +1,16 @@
+{
+  "$schema": "./node_modules/oxlint/configuration_schema.json",
+  "categories": {
+    "correctness": "error",
+    "suspicious": "error",
+    "perf": "error",
+    "style": "off",
+    "pedantic": "off"
+  },
+  "plugins": ["react", "typescript", "unicorn", "oxc", "jsx-a11y", "import", "promise"],
+  "rules": {
+    "react/react-in-jsx-scope": "off",
+    "import/no-unassigned-import": "off"
+  },
+  "ignorePatterns": ["**/node_modules/**", "**/.next/**", "**/dist/**", "apps/verifier/**", "lean/**"]
+}

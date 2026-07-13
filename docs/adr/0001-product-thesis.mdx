@@ -1,0 +1,56 @@
+# ADR-0001 — Product thesis
+
+**Status:** accepted · 2026-07-13
+
+## Decision
+
+Build a **verified math learning system** in two phases:
+
+- **Phase 1 — the factory + walkthrough surface.** User submits any clearly-stated
+  *computational* problem (math-methods-for-scientists scope: calculus, series,
+  complex numbers, ODEs, transforms, linear algebra, vector calculus). The engine
+  streams a minimal, definition-cited step chain. Every step is CAS-checked
+  **before** it renders; Lean certificates land asynchronously as badge flips.
+- **Phase 2 — the memory loop.** Skill DAG + per-user mastery vector + FSRS
+  scheduling wrap the factory. Every solved problem feeds scheduled review.
+
+## Positioning
+
+> Thetawise *claims* accuracy ($19.99/mo, free tier). We *certify* it.
+> Math Academy (~$49/mo) *schedules* memory over human-authored content.
+> We schedule it over machine-generated, machine-verified content.
+
+The badge is the brand. The memory loop is the retention. The verified content
+factory is the moat: Thetawise can't certify; Math Academy can't scale content.
+
+## The verification ladder (the promise)
+
+| Badge | Meaning |
+|-------|---------|
+| ✓✓ Lean-certified | Claim discharged by Lean 4 / Mathlib tactics |
+| ✓ CAS-verified | Deterministically confirmed by SymPy |
+| ✗ Refused | Word problems, "prove that…" — honestly declined |
+
+**The one unforgivable bug: wrong-with-a-badge.** A step may never render unless
+Tier 1 (CAS) passed.
+
+## Non-goals (rejected, with reasons)
+
+- **Putnam / proof-based problems** — auto-formalization is open research; market ≈ 0.
+- **"Any problem type"** — killed six prior attempts; refusal is a feature.
+- **Answer engine as the product** — commodity war with ChatGPT/Thetawise; it is
+  the *factory inside* the product.
+
+## Business
+
+$19/mo, no free app tier. Free surface = public SEO-indexed verified-solution
+pages. Validation gates: eval harness proves the engine → paid-only proves demand
+→ 10 users retained 4 weeks proves the loop (and gates the Expo app).
+
+## Context
+
+Seventh attempt at this thesis. Prior six (math_reader, phoenix-math-stream,
+zig-elixir-math-katex, math-chat, math-explainer-redwood, Rust math-engine) all
+died the same death: pipeline + README built, Lean optional, no UI, no user.
+This attempt inverts the order: eval harness and contract first, engine second,
+every phase gated on a metric.

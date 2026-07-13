@@ -1,0 +1,52 @@
+# Verifier contract
+
+The **claim chain** is the single JSON contract between the factory (generation),
+the verifier (SymPy/Lean sidecar), and the UI. The normative encoding is the Zod
+schema in `packages/core-domain/src/claim-chain.ts`; this document explains it.
+
+## Shape
+
+```json
+{
+  "problemId": "diff-001",
+  "outcome": "solved",
+  "steps": [
+    {
+      "id": "s1",
+      "claim": {
+        "lhs": { "latex": "\\frac{d}{dx}\\left(x^2 e^{3x}\\right)", "canonical": "diff(x**2*exp(3*x), x)" },
+        "rhs": { "latex": "2xe^{3x} + 3x^2e^{3x}", "canonical": "2*x*exp(3*x) + 3*x**2*exp(3*x)" },
+        "relation": "eq",
+        "context": []
+      },
+      "justification": { "rule": "deriv.product_rule", "cite": "Product rule" },
+      "prose": "Apply the product rule, then the chain rule to e^{3x}.",
+      "verification": { "tier0Parsed": true, "tier1Cas": "passed", "tier2Lean": "pending" }
+    }
+  ],
+  "finalAnswer": { "latex": "e^{3x}(2x + 3x^2)", "canonical": "exp(3*x)*(2*x + 3*x**2)" }
+}
+```
+
+## Invariants
+
+1. **Dual encoding.** Every expression carries `latex` (display) and `canonical`
+   (SymPy-parseable). The verifier consumes **only** `canonical`; the UI renders
+   **only** `latex`. Divergence between the two is a factory bug class the eval
+   harness must catch (render what you verify).
+2. **Render gate.** A step streams to the client only when `tier1Cas === "passed"`.
+   The user never sees an unchecked step. Tier 2 flips asynchronously:
+   `pending → certified | failed | unavailable` (badge ◌ → ✓✓).
+3. **Prose is annotation.** Verification never reads `prose`. The load-bearing
+   content is `claim` + `justification.rule`.
+4. **Honest refusal.** `outcome: "refused"` with a human-quality `refusalReason`
+   is a first-class success mode, not an error.
+5. **Caching.** Verifier verdicts are cached by `hash(claim.canonical forms + relation + context)`.
+   Each claim is proved once, ever.
+
+## Verifier API (sidecar)
+
+`POST /verify` → `{ claims: Claim[] }` → `{ verdicts: ("passed" | "failed")[] }` (Tier 1).
+`POST /certify` → same shape, Lean-backed, async job semantics (Tier 2). Phase 1
+implements `/verify`; `/certify` may return `"unavailable"` until the Lean
+toolchain lands (see `lean/README.md`).

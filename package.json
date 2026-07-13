@@ -1,0 +1,17 @@
+{
+  "name": "math-tool-launch",
+  "private": true,
+  "packageManager": "pnpm@10.0.0",
+  "scripts": {
+    "lint": "oxlint .",
+    "typecheck": "pnpm -r run typecheck",
+    "test": "pnpm -r run test",
+    "eval": "pnpm --filter @math/eval run start",
+    "check": "pnpm lint && pnpm typecheck && pnpm test"
+  },
+  "devDependencies": {
+    "oxlint": "latest",
+    "turbo": "^2.3.0",
+    "typescript": "^5.7.0"
+  }
+}

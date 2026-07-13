@@ -1,0 +1,89 @@
+# Tasks — add-phase1-verified-engine
+
+Ordered for the implementing agent (Opus 4.8). Read `openspec/project.md`,
+`docs/adr/0001..0003`, and `docs/design/verifier-contract.mdx` before task 1.
+Every task ends with its verification command green; `pnpm check` green before
+every commit. Do not touch anything outside a task's scope.
+
+## 1. Tooling + styling migration (unblocks everything in apps/web)
+
+- [ ] 1.1 Verify `apps/web` production build under UnoCSS (stays per user
+      override 2026-07-13 pm — design D5); enable attributify preset; fix any
+      build breakage. Verify: `pnpm --filter @math/web build`.
+- [ ] 1.2 Add Biome as formatter only (`biome format`); keep oxlint as linter;
+      wire `format` + extend root `check`. Verify: `pnpm check`.
+- [ ] 1.3 Add `@next/bundle-analyzer` and a CI-runnable budget assert
+      (main chunk ≤100 kB gzipped). Verify: budget script passes on the
+      current app and fails when threshold is set below current size.
+
+## 2. Verifier hardening (independent of 1; parallelizable)
+
+- [ ] 2.1 Add per-claim 2 s timeout around `simplify` (process-safe, not
+      `signal`-based inside the request thread) and a pytest suite covering:
+      equivalent-forms pass, non-equivalence fails, parse-garbage fails,
+      timeout fails. Add pyrefly as the type gate. Verify: `pytest
+      apps/verifier` + `pyrefly check` clean.
+- [ ] 2.2 Dockerfile (uvicorn, non-root) + `fly.toml` or Railway config.
+      Verify: `docker build` + container answers `POST /verify`.
+- [ ] 2.3 Verdict cache: Postgres `verdict_cache(claim_hash pk, tier, verdict,
+      created_at)` via Drizzle in a new `packages/db`; factory consults before
+      calling the sidecar. Verify: unit test — second identical claim performs
+      no HTTP call (mock transport).
+
+## 3. Factory pipeline (`packages/factory`, new — the core)
+
+- [ ] 3.1 Scaffold package (Effect.ts, AI SDK, `@math/core-domain` dep);
+      classifier: computational vs refuse (word/proof), with unit tests over
+      the 2 corpus refusal controls + 6 authored edge cases. Verify: vitest.
+- [ ] 3.2 Step generator: k=3 candidates via AI SDK (`generateObject` against
+      a step JSON schema derived from `StepSchema`), temp 0, provider from
+      env. Typed errors + timeouts + bounded retry via Effect. Verify: vitest
+      with mocked model.
+- [ ] 3.3 Rejection-sampling loop: batch Tier-1 verify k candidates in one
+      `/verify` call; emit first pass; resample failed edge ≤3 rounds; chain
+      cap 24 steps; exhaustion → refusal chain. Public API:
+      `solve(problem: string): AsyncIterable<FactoryEvent>` (no Effect types
+      exported). Verify: vitest with scripted verifier mock — hallucinated
+      candidate never surfaces in emitted events.
+- [ ] 3.4 SSE route handler in `apps/web` (`app/api/solve/route.ts`) bridging
+      `solve()` to `step|badge|final|refusal` events; reassembled output
+      passes `ClaimChainSchema.safeParse` (integration test). Verify: vitest +
+      route test.
+
+## 4. Walkthrough UI (depends on 3.4)
+
+- [ ] 4.1 Session machine (`packages/machines`): XState v5,
+      `idle → classifying → streaming → solved|refused|failed`, with tests for
+      the failure/retry path. Verify: vitest.
+- [ ] 4.2 Walkthrough page: RSC/PPR shell + client stream island; KaTeX
+      (fonts preloaded); fixed-size badge slots (zero CLS); refusal surface
+      styled as guidance listing supported classes. Zustand (selectors) only
+      for cross-cutting UI prefs; TanStack Query for any fetched (non-stream)
+      data. Verify: Playwright — submit `differentiation-001` prompt against a
+      mocked SSE route: steps appear sequentially, badges flip, no console
+      errors; axe pass on the page.
+- [ ] 4.3 Lighthouse CI on the walkthrough page with a 20-step fixture chain:
+      perf ≥95, CLS = 0. Verify: `lhci` run in CI.
+
+## 5. Eval scoring (depends on 3; the finish line)
+
+- [ ] 5.1 Implement `ENGINE_URL` mode in `eval/src/run.ts`: submit each
+      problem, classify per spec (SymPy-equivalence via sidecar, refusal
+      controls, `wrong`/`error`), print scoreboard, exit 1 on any `wrong`.
+      Verify: vitest with mocked engine covering all five outcome classes.
+- [ ] 5.2 Grow corpus to ≥60 problems (original, Boas/Kreyszig/OCW-style,
+      ≥10% refusal controls, every canonical form checked against SymPy
+      locally before commit). Verify: `pnpm eval` (corpus mode) green.
+- [ ] 5.3 CI workflow: `pnpm check` + verifier pytest + budget assert + eval
+      corpus validation on every push; eval engine-scoring job wired (may be
+      manually triggered until the verifier is deployed). Verify: CI green on
+      a no-op commit.
+
+## 6. Exit criteria (Phase-1 done bar — do not declare done without all)
+
+- [ ] 6.1 `pnpm eval` with live engine + verifier: **zero `wrong`**, ≥90% at
+      ✓ or better, refusal controls refused.
+- [ ] 6.2 Real-browser run: a fresh user can paste a Boas-style problem and
+      watch a verified chain stream with citations and badges.
+- [ ] 6.3 All ADR amendments recorded (UnoCSS pinned, Biome-formatter,
+      pyrefly, bundle budget) — docs match reality.

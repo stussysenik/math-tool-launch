@@ -1,0 +1,39 @@
+# ADR-0002 — Stack and platform
+
+**Status:** accepted · 2026-07-13
+
+## Platform: web-first + PWA; Expo metric-gated
+
+The core loop is a desk session (math input, LaTeX chains, graphs). Mobile-shaped
+piece is only the FSRS review queue → PWA covers it day one. Business math:
+Stripe ~3% vs Apple 30%; acquisition is link-shaped (SEO solution pages);
+Thetawise's own iOS yearly ($39.99 vs $119.99 web) shows mobile monetizes worse
+here. **Expo app only after 10 users retain 4 weeks on web.** Shared
+`packages/*` keep that port view-layer-only.
+
+Rejected: Flutter, KMP (fork the TS domain core), OCaml core (fourth language,
+zero user-visible capability; Effect.ts covers the typed-functional need; the
+2,050-line Rust engine from attempt six is the WASM escape hatch if perf demands).
+
+## Stack
+
+| Concern | Choice |
+|---|---|
+| Monorepo | pnpm workspaces + Turborepo, strict TS everywhere |
+| Web | Next.js App Router, React 19, **React Compiler enabled**, streaming SSR |
+| Styling | **UnoCSS + `presetWind`** (user override 2026-07-13; Tailwind-syntax-compatible so ecosystem snippets port, Uno `shortcuts` for tachyons-style tokens, config-as-code for scriptability). Tamagui rejected: only pays off Expo-first |
+| State machines | XState v5 — practice session, factory pipeline (Phase 1) |
+| Effects | Effect.ts **confined to `packages/factory`** — never crosses into React |
+| Spaced repetition | `ts-fsrs` (do not hand-roll SM-2) (Phase 2) |
+| DB | Postgres (Neon) + Drizzle. SurrealDB rejected (attempt-six bait) |
+| LLM | AI SDK v6 via AI Gateway, provider-swappable; Cerebras temp-0 for fast k-candidate rejection sampling |
+| Verifier | Python FastAPI sidecar: SymPy (Tier 1) + Lean 4 subprocess (Tier 2), on Fly.io/Railway — Lean+Mathlib cannot live in a serverless function. Verdicts cached by claim hash |
+| Math render | KaTeX + Mafs (Desmos API licensing is a commercial trap) |
+| Quality gates | oxlint + strict tsc + Vitest + Playwright; `pnpm check` green before any handoff |
+
+## Docs discipline
+
+Numbered ADRs in `docs/adr/` **before** the code they govern.
+`docs/design/verifier-contract.mdx` is the single schema contract between
+factory, verifier, and UI — mirrored 1:1 by `packages/core-domain` Zod schemas.
+The skill DAG is authored as reviewable data, not code.

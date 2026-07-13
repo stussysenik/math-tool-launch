@@ -1,0 +1,37 @@
+# ADR-0003 — Verification ladder, domain contract, eval harness
+
+**Status:** accepted · 2026-07-13
+
+## Domain contract
+
+In scope: **any clearly-stated computational problem** in the
+mathematical-methods-for-scientists universe (Boas/Kreyszig atomic skills):
+algebra & partial fractions, differentiation, integration, limits, infinite &
+power series, complex numbers, polar coordinates, ODEs, Laplace/Fourier,
+linear algebra, vector calculus, partial derivatives.
+
+Out of scope, refused honestly in-product: word problems (requires
+auto-formalization of natural language — open research), proof-based questions,
+research-shaped work.
+
+## The ladder
+
+- **Tier 0 — parse** (µs): every expression must parse into the claim AST.
+- **Tier 1 — CAS** (ms): SymPy confirms each rewrite. **Render gate:** a step
+  that fails Tier 1 is never shown; the factory resamples that edge only
+  (verifier-guided rejection sampling, k candidates — this is search, not RL).
+- **Tier 2 — Lean** (seconds, async, cached): `norm_num`/`ring`/`field_simp`/
+  Mathlib discharge claims → badge flips ✓ → ✓✓. Coverage is a ratchet: every
+  ✓ is a candidate ✓✓, one tactic recipe at a time.
+
+## Eval harness (the progress bar)
+
+A corpus of original problems authored *in the style of* MIT OCW 18.01/02/03
+and Boas/Kreyszig exercises (original statements — textbook problems are
+copyrighted; OCW's NC license conflicts with commercial use). Target ≥200
+problems; grows continuously.
+
+Scored on every commit: `% ✓✓ / % ✓ / % refused / % silently-wrong`.
+
+**Phase 1 is done only when ≥90% of the corpus scores ✓ or better with zero
+silently-wrong answers.** Features shipped is not the progress bar; this number is.
