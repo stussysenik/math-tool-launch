@@ -81,12 +81,21 @@ replaces Prettier) + oxlint linting. No ESLint anywhere.
 
 ### D7 — Performance budgets (CI-enforced, not aspirational)
 
-Main chunk ≤100 kB gzipped (`@next/bundle-analyzer` + CI assert); KaTeX fonts
-preloaded; zero CLS on the walkthrough page (badge flips swap fixed-size
-elements, never reflow); TanStack Virtual only where a list can exceed ~50
-items (corpus browser — chains are short by construction; virtualizing them
-would be cargo cult). Lighthouse perf ≥95 on the walkthrough page with a
-20-step chain.
+**Amended 2026-07-13 (implementation day 1):** the original flat "main chunk
+≤100 kB gzipped" is unmeetable — an empty Next 15 + React 19 page measures
+100.3 kB gzipped first-load (framework floor, measured before any app code).
+Re-pinned as a split budget so CI ratchets both surfaces honestly:
+
+- **Shared shell ≤105 kB gzipped** (first-load JS every route pays; floor
+  100.3 kB, headroom for the root layout only).
+- **Walkthrough route ≤170 kB gzipped first-load** (shell + KaTeX + XState +
+  TanStack Query + Zustand + the stream island).
+
+Any regression past either number fails CI. KaTeX fonts preloaded; zero CLS
+on the walkthrough page (badge flips swap fixed-size elements, never reflow);
+TanStack Virtual only where a list can exceed ~50 items (corpus browser —
+chains are short by construction; virtualizing them would be cargo cult).
+Lighthouse perf ≥95 on the walkthrough page with a 20-step chain.
 
 ### D8 — Eval scoring semantics
 
@@ -121,6 +130,16 @@ Greenfield; no styling migration — UnoCSS stays (D5).
   keeps data exportable and portable (user's own data-portability concern).
 - **pyrefly adopted** (additive, not a rejection): type gate for
   `apps/verifier` alongside pytest (task 2.1).
+- **Nuxt / Svelte / ReScript / homegrown framework** (raised 2026-07-13 on
+  seeing the 100 kB framework floor; user delegated the call to the
+  implementing agent): ReScript/Scala.js compile *to* React and reduce the
+  floor by zero (Scala.js adds runtime); Nuxt trades ~25 kB of floor for a
+  full apps/web + spec rewrite and 0% eval progress; a homegrown framework is
+  the attempt-1..6 failure mode in its purest form. The floor is a
+  rendering-layer commodity cost every competitor pays; the product layers
+  (factory, verifier, contract, eval) are framework-agnostic and swappable
+  later if ever genuinely needed. Next.js + React Compiler stands (ADR-0002);
+  the real lesson landed in the D7 budget amendment. Do not reopen this phase.
 
 ## Open Questions
 

@@ -1,3 +1,4 @@
+import bundleAnalyzer from "@next/bundle-analyzer";
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
@@ -6,4 +7,6 @@ const nextConfig: NextConfig = {
   },
 };
 
-export default nextConfig;
+// ANALYZE=true pnpm --filter @math/web build → interactive treemap.
+// The CI gate is scripts/assert-bundle-budget.mjs (design D7), not this.
+export default bundleAnalyzer({ enabled: process.env.ANALYZE === "true" })(nextConfig);

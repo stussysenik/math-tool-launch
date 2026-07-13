@@ -31,11 +31,14 @@ const byDomain = new Map<string, number>();
 for (const p of parsed.data) byDomain.set(p.domain, (byDomain.get(p.domain) ?? 0) + 1);
 
 console.log(`corpus OK — ${parsed.data.length} problems`);
-for (const [domain, n] of [...byDomain.entries()].toSorted()) console.log(`  ${domain.padEnd(20)} ${n}`);
+for (const [domain, n] of [...byDomain.entries()].toSorted())
+  console.log(`  ${domain.padEnd(20)} ${n}`);
 
 const target = 200;
 if (parsed.data.length < target)
-  console.log(`\nNOTE: ${parsed.data.length}/${target} problems — corpus below Phase-1 target (no silent caps).`);
+  console.log(
+    `\nNOTE: ${parsed.data.length}/${target} problems — corpus below Phase-1 target (no silent caps).`,
+  );
 
 if (!process.env["ENGINE_URL"]) {
   console.log("\nENGINE_URL not set — engine scoring skipped (factory not built yet).");

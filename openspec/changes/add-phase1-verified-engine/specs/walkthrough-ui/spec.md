@@ -39,13 +39,16 @@ impossible states (e.g. rendering steps while refused) are unrepresentable.
 
 The web app SHALL keep server state in TanStack Query, global client UI state
 in Zustand behind granular selectors, default to Server Components with
-Suspense streaming, and enforce in CI: main chunk ≤100 kB gzipped and
-Lighthouse performance ≥95 on the walkthrough page with a 20-step chain.
+Suspense streaming, and enforce in CI: shared-shell first-load JS ≤105 kB
+gzipped, walkthrough-route first-load JS ≤170 kB gzipped (split budget per
+design D7 amendment 2026-07-13 — the framework floor alone measures 100.3 kB),
+and Lighthouse performance ≥95 on the walkthrough page with a 20-step chain.
 KaTeX fonts SHALL be preloaded.
 
 #### Scenario: Bundle budget blocks regressions
 
-- **WHEN** a change pushes the main chunk over 100 kB gzipped
+- **WHEN** a change pushes the shared shell over 105 kB gzipped or the
+  walkthrough route over 170 kB gzipped first-load
 - **THEN** CI fails before merge
 
 ### Requirement: UnoCSS styling

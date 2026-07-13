@@ -12,5 +12,12 @@
     "react/react-in-jsx-scope": "off",
     "import/no-unassigned-import": "off"
   },
-  "ignorePatterns": ["**/node_modules/**", "**/.next/**", "**/dist/**", "apps/verifier/**", "lean/**"]
+  "ignorePatterns": [
+    "**/node_modules/**",
+    "**/.next/**",
+    "**/dist/**",
+    "**/next-env.d.ts",
+    "apps/verifier/**",
+    "lean/**"
+  ]
 }

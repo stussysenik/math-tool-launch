@@ -73,8 +73,7 @@ export type Step = z.infer<typeof StepSchema>;
 export type ClaimChain = z.infer<typeof ClaimChainSchema>;
 
 /** The render gate, as a function the UI must route through. */
-export const isRenderable = (step: Step): boolean =>
-  step.verification.tier1Cas === "passed";
+export const isRenderable = (step: Step): boolean => step.verification.tier1Cas === "passed";
 
 /** Badge state for a step: the ladder as the user sees it. */
 export type Badge = "lean-certified" | "cas-verified" | "hidden";

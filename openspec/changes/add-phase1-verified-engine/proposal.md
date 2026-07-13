@@ -22,7 +22,9 @@ better, **zero silently-wrong answers**.
   **UnoCSS** (explicit user override 2026-07-13 pm, superseding the morning
   Tailwind-v4 spec; pinned — see design D5). Zustand + TanStack Query + XState
   session machine.
-  React Compiler, Suspense streaming, PPR, 100 kB gzipped main-chunk budget.
+  React Compiler, Suspense streaming, PPR; split bundle budget (shell ≤105 kB
+  / walkthrough route ≤170 kB gzipped — D7 amendment; the flat 100 kB was
+  below the measured framework floor).
 - **`eval/`**: engine-scoring mode (`ENGINE_URL`) producing
   `% ✓✓ / % ✓ / % refused / % silently-wrong`; CI-gating; corpus grown to ≥60
   problems this change (target 200 by launch).

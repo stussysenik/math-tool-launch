@@ -44,7 +44,10 @@ export const EvalCorpusSchema = z.array(EvalProblemSchema).superRefine((problems
     if (seen.has(p.id)) ctx.addIssue({ code: "custom", message: `duplicate id: ${p.id}` });
     seen.add(p.id);
     if (p.expectedOutcome !== "refused" && !p.expected)
-      ctx.addIssue({ code: "custom", message: `${p.id}: non-refusal problems need an expected answer` });
+      ctx.addIssue({
+        code: "custom",
+        message: `${p.id}: non-refusal problems need an expected answer`,
+      });
   }
 });
 

@@ -4,12 +4,16 @@
   "packageManager": "pnpm@10.0.0",
   "scripts": {
     "lint": "oxlint .",
+    "format": "biome format --write .",
+    "format:check": "biome format .",
     "typecheck": "pnpm -r run typecheck",
     "test": "pnpm -r run test",
     "eval": "pnpm --filter @math/eval run start",
-    "check": "pnpm lint && pnpm typecheck && pnpm test"
+    "budget": "node scripts/assert-bundle-budget.mjs",
+    "check": "pnpm lint && pnpm format:check && pnpm typecheck && pnpm test"
   },
   "devDependencies": {
+    "@biomejs/biome": "^2.5.3",
     "oxlint": "latest",
     "turbo": "^2.3.0",
     "typescript": "^5.7.0"

@@ -3,8 +3,8 @@ export default function Home() {
     <main className="mx-auto flex max-w-2xl flex-col gap-6 px-6 py-24">
       <h1 className="text-4xl font-semibold tracking-tight">It doesn&apos;t guess.</h1>
       <p className="text-lg text-zinc-600">
-        A math engine where every step is machine-checked before you see it — and honest
-        about what it can&apos;t verify yet.
+        A math engine where every step is machine-checked before you see it — and honest about what
+        it can&apos;t verify yet.
       </p>
       <div className="flex gap-2">
         <span className="badge-lean">✓✓ Lean-certified</span>

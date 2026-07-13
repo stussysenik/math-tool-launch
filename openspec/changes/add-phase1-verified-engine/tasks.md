@@ -7,24 +7,32 @@ every commit. Do not touch anything outside a task's scope.
 
 ## 1. Tooling + styling migration (unblocks everything in apps/web)
 
-- [ ] 1.1 Verify `apps/web` production build under UnoCSS (stays per user
+- [x] 1.1 Verify `apps/web` production build under UnoCSS (stays per user
       override 2026-07-13 pm — design D5); enable attributify preset; fix any
       build breakage. Verify: `pnpm --filter @math/web build`.
+      (Done: `@unocss/postcss` is ESM-only and Next requires CJS plugin
+      resolution — fixed via `unocss.postcss.cjs` interop shim; badge
+      shortcut rules verified present in built CSS.)
 - [ ] 1.2 Add Biome as formatter only (`biome format`); keep oxlint as linter;
       wire `format` + extend root `check`. Verify: `pnpm check`.
 - [ ] 1.3 Add `@next/bundle-analyzer` and a CI-runnable budget assert
-      (main chunk ≤100 kB gzipped). Verify: budget script passes on the
-      current app and fails when threshold is set below current size.
+      (split budget per D7 amendment: shared shell ≤105 kB gzipped,
+      walkthrough route ≤170 kB gzipped first-load). Verify: budget script
+      passes on the current app and fails when threshold is set below
+      current size.
 
 ## 2. Verifier hardening (independent of 1; parallelizable)
 
-- [ ] 2.1 Add per-claim 2 s timeout around `simplify` (process-safe, not
+- [x] 2.1 Add per-claim 2 s timeout around `simplify` (process-safe, not
       `signal`-based inside the request thread) and a pytest suite covering:
       equivalent-forms pass, non-equivalence fails, parse-garbage fails,
       timeout fails. Add pyrefly as the type gate. Verify: `pytest
       apps/verifier` + `pyrefly check` clean.
-- [ ] 2.2 Dockerfile (uvicorn, non-root) + `fly.toml` or Railway config.
+      (Done: ProcessPoolExecutor w/ kill+rebuild on timeout; 7 tests green;
+      pyrefly 0 errors.)
+- [x] 2.2 Dockerfile (uvicorn, non-root) + `fly.toml` or Railway config.
       Verify: `docker build` + container answers `POST /verify`.
+      (Done: non-root container built + curl-verified /verify and /certify.)
 - [ ] 2.3 Verdict cache: Postgres `verdict_cache(claim_hash pk, tier, verdict,
       created_at)` via Drizzle in a new `packages/db`; factory consults before
       calling the sidecar. Verify: unit test — second identical claim performs
