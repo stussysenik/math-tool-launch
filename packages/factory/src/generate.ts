@@ -70,6 +70,17 @@ const MAX_OUTPUT_TOKENS = 8192;
  */
 const GEN_TIMEOUT_MS = Number(process.env["FACTORY_GEN_TIMEOUT_MS"] ?? 45_000);
 
+/**
+ * Transient-error retries *inside* one proposal. The AI SDK backs off
+ * exponentially (2s, 4s, 8s, …) and honours 429, so this is the dial for
+ * riding out a rate limit rather than mistaking it for a verdict: on a capped
+ * provider a 429 would otherwise surface as "I could not generate a next step"
+ * and be scored as a refusal — throttling misreported as judgement, which is
+ * the one thing this engine must never do. Raise it (with GEN_TIMEOUT_MS) when
+ * running an eval against a rate-limited key.
+ */
+const MAX_RETRIES = Number(process.env["FACTORY_MAX_RETRIES"] ?? 2);
+
 const promptFor = (problem: string, chain: Step[], failedCanonicals: string[]): string => {
   const history =
     chain.length === 0
@@ -103,6 +114,7 @@ export const proposeCandidates = (
         prompt: promptFor(problem, chain, failedCanonicals),
         temperature: 0,
         maxOutputTokens: MAX_OUTPUT_TOKENS,
+        maxRetries: MAX_RETRIES,
       }),
     catch: (cause) => new GenError({ cause }),
   }).pipe(

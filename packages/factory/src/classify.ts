@@ -56,11 +56,14 @@ export const classify = (
         // unbounded budget can think until finishReason "length" and return no
         // JSON, which would surface here as an opaque refusal.
         maxOutputTokens: 2048,
+        maxRetries: Number(process.env["FACTORY_MAX_RETRIES"] ?? 2),
       }),
     catch: (cause) => new ClassifyError({ cause }),
   }).pipe(
     Effect.timeoutFail({
-      duration: "15 seconds",
+      // Must exceed the SDK's 429 backoff, or a rate limit is cut short here and
+      // resurfaces as a refusal — see FACTORY_MAX_RETRIES in generate.ts.
+      duration: `${Number(process.env["FACTORY_CLASSIFY_TIMEOUT_MS"] ?? 15_000)} millis`,
       onTimeout: () => new ClassifyError({ cause: "classify timeout" }),
     }),
     Effect.retry({ times: 1 }),
