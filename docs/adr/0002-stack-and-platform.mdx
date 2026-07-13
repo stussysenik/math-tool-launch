@@ -1,6 +1,6 @@
 # ADR-0002 — Stack and platform
 
-**Status:** accepted · 2026-07-13
+**Status:** accepted · 2026-07-13 · amended 2026-07-13 pm (see Amendments)
 
 ## Platform: web-first + PWA; Expo metric-gated
 
@@ -30,6 +30,23 @@ zero user-visible capability; Effect.ts covers the typed-functional need; the
 | Verifier | Python FastAPI sidecar: SymPy (Tier 1) + Lean 4 subprocess (Tier 2), on Fly.io/Railway — Lean+Mathlib cannot live in a serverless function. Verdicts cached by claim hash |
 | Math render | KaTeX + Mafs (Desmos API licensing is a commercial trap) |
 | Quality gates | oxlint + strict tsc + Vitest + Playwright; `pnpm check` green before any handoff |
+
+## Amendments (2026-07-13, implementation day 1)
+
+- **UnoCSS pinned** (D5, third and final flip — do not reopen this phase);
+  attributify preset enabled; `@unocss/postcss` is ESM-only and Next resolves
+  postcss plugins as CJS strings, bridged by `apps/web/unocss.postcss.cjs`.
+- **Biome adopted as formatter only** (D6); oxlint remains the lint gate.
+  No ESLint, no Prettier.
+- **pyrefly** type-checks `apps/verifier` alongside pytest.
+- **Bundle budget split** (D7 amendment): the flat 100 kB main-chunk budget
+  was below the measured Next 15 + React 19 empty-page floor (100.3 kB gz).
+  Now: shared shell ≤105 kB gz, walkthrough route ≤170 kB gz first-load,
+  CI-asserted by `scripts/assert-bundle-budget.mjs`.
+- **Nuxt/Svelte/ReScript/homegrown framework rejected** (raised on seeing the
+  framework floor; the floor is a commodity cost — product layers are
+  framework-agnostic). Next.js + React Compiler stands.
+- **AI SDK v7** (v6 in the original table; v7 was current at implementation).
 
 ## Docs discipline
 

@@ -107,10 +107,14 @@ every commit. Do not touch anything outside a task's scope.
       locally before commit). Verify: `pnpm eval` (corpus mode) green.
       (Done: 70 problems (18 seed + 52 new), 8 refusal controls (11.4%);
       all 46 new non-refusal answers mechanically SymPy-confirmed, 0 padded.)
-- [ ] 5.3 CI workflow: `pnpm check` + verifier pytest + budget assert + eval
+- [x] 5.3 CI workflow: `pnpm check` + verifier pytest + budget assert + eval
       corpus validation on every push; eval engine-scoring job wired (may be
       manually triggered until the verifier is deployed). Verify: CI green on
       a no-op commit.
+      (Done: .github/workflows/ci.yml — check/verifier/e2e jobs on push,
+      eval-engine job behind workflow_dispatch with engine_url input. Every
+      job's command verified green locally; the no-op-commit run itself
+      needs a GitHub remote, which this repo does not have yet.)
 
 ## 6. Exit criteria (Phase-1 done bar — do not declare done without all)
 
@@ -118,5 +122,7 @@ every commit. Do not touch anything outside a task's scope.
       ✓ or better, refusal controls refused.
 - [ ] 6.2 Real-browser run: a fresh user can paste a Boas-style problem and
       watch a verified chain stream with citations and badges.
-- [ ] 6.3 All ADR amendments recorded (UnoCSS pinned, Biome-formatter,
+- [x] 6.3 All ADR amendments recorded (UnoCSS pinned, Biome-formatter,
       pyrefly, bundle budget) — docs match reality.
+      (Done: ADR-0002 Amendments section, incl. the split budget, framework
+      re-litigation rejection, and AI SDK v7.)

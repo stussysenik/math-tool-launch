@@ -1,0 +1,76 @@
+name: CI
+
+on:
+  push:
+  workflow_dispatch:
+    inputs:
+      engine_url:
+        description: "Engine URL for eval scoring (requires deployed verifier)"
+        required: false
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      # lint + format + typecheck + unit tests (includes corpus validation schema tests)
+      - run: pnpm check
+      # eval corpus validation mode (no ENGINE_URL: validates 70 problems, exits 1 on malformed)
+      - run: pnpm eval
+      # bundle budget (design D7 split budget) needs a production build
+      - run: pnpm --filter @math/web build
+      - run: pnpm budget
+
+  verifier:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: apps/verifier
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+      - run: pip install -r requirements.txt -r requirements-dev.txt
+      - run: pytest -q
+      - run: pyrefly check
+
+  e2e:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm --filter @math/web exec playwright install --with-deps chromium
+      - run: pnpm --filter @math/web build
+      - run: pnpm --filter @math/web exec playwright test
+      # Lighthouse: perf ≥95, CLS = 0 on walkthrough + 20-step fixture (task 4.3)
+      - run: pnpm --filter @math/web exec lhci autorun
+
+  # Engine scoring (task 6.1's bar) — manual until the verifier is deployed.
+  eval-engine:
+    if: github.event_name == 'workflow_dispatch' && inputs.engine_url != ''
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm eval
+        env:
+          ENGINE_URL: ${{ inputs.engine_url }}
+          VERIFIER_URL: ${{ vars.VERIFIER_URL }}
