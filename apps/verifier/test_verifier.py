@@ -36,6 +36,26 @@ def test_non_equivalence_fails() -> None:
     assert verdicts(claim("x**2", "2*x")) == ["failed"]
 
 
+def test_unevaluated_integral_is_evaluated_before_comparison() -> None:
+    # Integral is a *class* form and stays symbolic through sympify, so without
+    # .doit() this true claim was rejected — silently failing every integration
+    # step in the corpus no matter how correct.
+    assert verdicts(claim("Integral(x*exp(x), x)", "exp(x)*(x - 1)")) == ["passed"]
+
+
+def test_integration_by_parts_step_is_checkable() -> None:
+    # The intermediate step of by-parts: only decidable once both sides evaluate.
+    assert verdicts(
+        claim("Integral(x*exp(x), x)", "x*exp(x) - Integral(exp(x), x)")
+    ) == ["passed"]
+
+
+def test_doit_does_not_weaken_the_gate() -> None:
+    # A *wrong* antiderivative must still fail — doit makes claims checkable,
+    # it must not make them pass.
+    assert verdicts(claim("Integral(x*exp(x), x)", "exp(x)*(x + 1)")) == ["failed"]
+
+
 def test_parse_garbage_fails() -> None:
     assert verdicts(claim("))(", "x")) == ["failed"]
 

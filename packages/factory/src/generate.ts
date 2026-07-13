@@ -34,9 +34,17 @@ const ProposalSchema = z.object({
 
 const SYSTEM = `You produce ONE next step of a verified mathematical solution, as 3 candidate variants.
 
+Every claim is checked by a CAS as: simplify(lhs.doit() - rhs.doit()) == 0.
+A claim that is not a TRUE EQUATION is rejected and your step is thrown away.
+
 Rules:
 - "canonical" fields MUST be valid SymPy expressions (e.g. "2*x*exp(3*x)", never LaTeX).
-- Each claim relates the previous expression (lhs) to its transformed form (rhs); the relation must be checkable by symbolic equivalence.
+- lhs MUST carry the operator, not the bare function. To take a derivative, the
+  lhs is diff(f, x) — NOT f. Writing "x**2*exp(3*x)" = "2*x*exp(3*x) + 3*x**2*exp(3*x)"
+  claims a function equals its own derivative: false, and it will be rejected.
+  Use diff(f, x), Integral(f, x), Limit(f, x, a), Sum(f, (n, a, b)).
+- Do NOT add an integration constant. Integral(x*exp(x), x) == exp(x)*(x - 1) is
+  what the CAS evaluates; "+ C" makes the difference a free symbol and fails.
 - Keep steps small: one rule application per step.
 - "justification.rule" is a machine id like "deriv.product_rule"; "cite" is the human-facing theorem/definition name.
 - Set "isFinal": true only when rhs is the fully simplified final answer.
@@ -52,6 +60,15 @@ export const K = 3;
  * it turns a silent stall into a fast, honest failure.
  */
 const MAX_OUTPUT_TOKENS = 8192;
+
+/**
+ * How long a single proposal may take. This is a claim about the provider, not
+ * about the maths, so it is tunable: Cerebras answers in ~1s, while a hosted
+ * NIM endpoint queues and returns the same prompt anywhere from 3s to 130s.
+ * Too low and legitimate slow responses are killed and scored as refusals —
+ * the engine blaming the problem for the provider's queue.
+ */
+const GEN_TIMEOUT_MS = Number(process.env["FACTORY_GEN_TIMEOUT_MS"] ?? 45_000);
 
 const promptFor = (problem: string, chain: Step[], failedCanonicals: string[]): string => {
   const history =
@@ -90,7 +107,7 @@ export const proposeCandidates = (
     catch: (cause) => new GenError({ cause }),
   }).pipe(
     Effect.timeoutFail({
-      duration: "45 seconds",
+      duration: `${GEN_TIMEOUT_MS} millis`,
       onTimeout: () => new GenError({ cause: "generation timeout" }),
     }),
     Effect.retry({ times: 2 }),
