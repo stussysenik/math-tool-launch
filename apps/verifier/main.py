@@ -11,6 +11,7 @@ rendered unverified.
 Run:  uvicorn main:app --port 8100
 """
 
+from collections.abc import Callable
 from concurrent.futures import BrokenExecutor, ProcessPoolExecutor, TimeoutError
 from multiprocessing import get_context
 from threading import Lock
@@ -46,6 +47,10 @@ class VerifyRequest(BaseModel):
     claims: list[Claim]
 
 
+class RenderRequest(BaseModel):
+    canonical: list[str]
+
+
 def _get_pool() -> ProcessPoolExecutor:
     global _pool
     if _pool is None:
@@ -64,10 +69,10 @@ def _kill_pool() -> None:
     dead.shutdown(wait=False, cancel_futures=True)
 
 
-def _decide(relation: str, lhs_src: str, rhs_src: str) -> bool:
-    """Run the claim's CAS check under the timeout budget. Raises on timeout/parse failure."""
+def _run[T](fn: Callable[..., T], *args: str) -> T:
+    """Run SymPy work in the worker under the timeout budget. Raises on timeout/parse failure."""
     with _lock:
-        future = _get_pool().submit(cas.check, relation, lhs_src, rhs_src)
+        future = _get_pool().submit(fn, *args)
         try:
             return future.result(timeout=TIMEOUT_S)
         except (TimeoutError, BrokenExecutor):
@@ -80,14 +85,30 @@ def check(claim: Claim) -> str:
     if claim.relation not in cas.CHECKS:
         return "failed"  # `implies`/`approx` have no Tier-1 decision procedure yet
     try:
-        return "passed" if _decide(claim.relation, claim.lhs.canonical, claim.rhs.canonical) else "failed"
+        return "passed" if _run(cas.check, claim.relation, claim.lhs.canonical, claim.rhs.canonical) else "failed"
     except Exception:
         return "failed"  # timeout, parse error, SymPy blowup — all fail closed
+
+
+def render(canonical: str) -> str:
+    """LaTeX for one canonical form. Empty string on any failure: the caller then
+    keeps the latex it already had, so a bad render can never blank a step."""
+    try:
+        return _run(cas.render, canonical)
+    except Exception:
+        return ""
 
 
 @app.post("/verify")
 def verify(req: VerifyRequest) -> dict[str, list[str]]:
     return {"verdicts": [check(c) for c in req.claims]}
+
+
+@app.post("/render")
+def render_batch(req: RenderRequest) -> dict[str, list[str]]:
+    """Canonical → LaTeX. Display repair for claims whose generator wrote SymPy
+    source into the latex slot (see cas.render)."""
+    return {"latex": [render(c) for c in req.canonical]}
 
 
 @app.post("/certify")

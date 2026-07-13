@@ -1,7 +1,9 @@
+import { Fragment } from "react";
 import type { Step } from "@math/core-domain";
 import { renderToString } from "katex";
 import { KatexAssets } from "../../../components/katex-assets";
 import { StepRowLayout } from "../../../components/step-row-layout";
+import { splitProse } from "../../../lib/prose-parts";
 
 /**
  * Lighthouse fixture (task 4.3): the walkthrough page's worst case — a
@@ -43,6 +45,19 @@ const Tex = ({ latex }: { latex: string }) => (
   />
 );
 
+/** Same split the live island uses, rendered server-side — the two cannot drift. */
+const ProseTex = ({ text }: { text: string }) => (
+  <>
+    {splitProse(text).map((part) =>
+      part.kind === "math" ? (
+        <Tex key={part.at} latex={part.latex} />
+      ) : (
+        <Fragment key={part.at}>{part.value}</Fragment>
+      ),
+    )}
+  </>
+);
+
 export default function WalkthroughFixturePage() {
   return (
     <>
@@ -58,7 +73,7 @@ export default function WalkthroughFixturePage() {
               relation={s.claim.relation}
               rule={s.justification.rule}
               cite={s.justification.cite}
-              prose={s.prose}
+              prose={<ProseTex text={s.prose} />}
               tier2={tier2Of(s)}
             />
           ))}

@@ -6,6 +6,7 @@ import { Effect } from "effect";
 import type { LanguageModel } from "ai";
 import { type Claim, type ClaimChain, ClaimChainSchema, type Step } from "@math/core-domain";
 import { classify, SUPPORTED_CLASSES } from "./classify";
+import { repairDisplay } from "./display";
 import type { FactoryEvent } from "./events";
 import { type Candidate, proposeCandidates } from "./generate";
 import type { Verifier } from "./ports";
@@ -24,9 +25,22 @@ const problemId = (problem: string): string =>
 const refusedChain = (id: string, reason: string): ClaimChain =>
   ClaimChainSchema.parse({ problemId: id, outcome: "refused", refusalReason: reason, steps: [] });
 
-const toStep = (id: string, index: number, candidate: Candidate): Step => ({
+/**
+ * A verified candidate becomes a rendered step — the one place display is
+ * settled, so it is where a latex slot holding SymPy source gets repaired
+ * against the canonical the CAS just proved (see display.ts).
+ */
+const toStep = async (
+  id: string,
+  index: number,
+  candidate: Candidate,
+  verifier: Verifier,
+): Promise<Step> => ({
   id: `${id}-s${index + 1}`,
-  claim: { ...candidate.claim, context: candidate.claim.context ?? [] },
+  claim: await repairDisplay(
+    { ...candidate.claim, context: candidate.claim.context ?? [] },
+    verifier,
+  ),
   justification: candidate.justification,
   prose: candidate.prose,
   verification: { tier0Parsed: true, tier1Cas: "passed", tier2Lean: "pending" },
@@ -154,7 +168,7 @@ export async function* solve(problem: string, deps: FactoryDeps): AsyncIterable<
       return;
     }
 
-    const step = toStep(id, index, winner);
+    const step = await toStep(id, index, winner, deps.verifier);
     steps.push(step);
     yield { type: "step", step };
 
@@ -169,7 +183,9 @@ export async function* solve(problem: string, deps: FactoryDeps): AsyncIterable<
         problemId: id,
         outcome: "solved",
         steps,
-        finalAnswer: winner.claim.rhs,
+        // the repaired rhs, not the candidate's: the answer box is the most-read
+        // thing on the page, and `winner.claim` still holds the raw latex.
+        finalAnswer: step.claim.rhs,
       });
       yield { type: "final", chain };
       return;

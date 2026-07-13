@@ -178,3 +178,23 @@ def test_certify_is_unavailable() -> None:
     res = client.post("/certify", json={"claims": [claim("x", "x"), claim("y", "y")]})
     assert res.status_code == 200
     assert res.json()["verdicts"] == ["unavailable", "unavailable"]
+
+
+def latexes(*canonical: str) -> list[str]:
+    res = client.post("/render", json={"canonical": list(canonical)})
+    assert res.status_code == 200
+    return res.json()["latex"]
+
+
+def test_render_returns_latex_for_the_canonical_that_was_checked() -> None:
+    # the display repair for a generator that writes SymPy source into `latex`
+    assert latexes("exp(3*x)*x*(3*x+2)") == [r"x \left(3 x + 2\right) e^{3 x}"]
+    assert latexes("Integral(x*exp(2*x), x)") == [r"\int x e^{2 x}\, dx"]
+    assert latexes("Eq(x**2 - 5*x + 6, 0)") == ["x^{2} - 5 x + 6 = 0"]
+    assert latexes("FiniteSet(2, 3)") == [r"\left\{2, 3\right\}"]
+
+
+def test_render_fails_soft_and_stays_aligned() -> None:
+    # "" lets the caller keep the latex it had: a bad render must never blank a
+    # verified step. Alignment holds so the caller can trust positions.
+    assert latexes("))(", "2*x") == ["", "2 x"]

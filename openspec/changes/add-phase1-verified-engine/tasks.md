@@ -157,8 +157,24 @@ every commit. Do not touch anything outside a task's scope.
       pre-fix baseline run (35/70 scored before it was stopped) read 26 ✓ /
       9 refused-or-error = 74%, below the 90% bar — and 5 of those 9 are the
       classes fixed in §7. Needs a paid key (or a second provider) to re-run.
-- [ ] 6.2 Real-browser run: a fresh user can paste a Boas-style problem and
+- [x] 6.2 Real-browser run: a fresh user can paste a Boas-style problem and
       watch a verified chain stream with citations and badges.
+      (Done: e2e/live-solve.spec.ts drives the *live* engine + verifier — no
+      mock — and asserts every streamed step carries a badge, a machine rule id,
+      and a non-blank human citation. Green on 5 runs across independent model
+      draws. Two defects only a live run could surface:
+      • Prose was printed raw, so the student read `\(\frac{d}{dx}(…)\)`. The
+        generator writes inline LaTeX in its explanations because that is how
+        anyone writes maths. Fixed by splitProse + MathProse (7 web unit tests).
+        No mocked spec could ever have caught it: a mock carries hand-written
+        latex, and KaTeX runs `throwOnError: false`, so a bad render is silent
+        red text, not a console error. Hence the assertion that earns its keep —
+        zero `.katex-error` nodes on output nobody hand-wrote.
+      • The spec skipped itself and the suite still reported green: Playwright
+        never loaded `.env.local`, so the key was absent. A test that cannot run
+        is worse than no test. playwright.config.ts now loads it natively.
+      Timing note: a solve is ~5s unthrottled and ~50s when the free tier's
+      5 req/min cap makes the AI SDK back off — throttling, not a stall.)
 - [x] 6.3 All ADR amendments recorded (UnoCSS pinned, Biome-formatter,
       pyrefly, bundle budget) — docs match reality.
       (Done: ADR-0002 Amendments section, incl. the split budget, framework

@@ -68,7 +68,7 @@ export function StepRowLayout({
   relation: Relation;
   rule: string;
   cite: string;
-  prose?: string;
+  prose?: ReactNode;
   tier2: Tier2 | undefined;
 }) {
   return (

@@ -2,6 +2,7 @@
  * Public surface — Promise/AsyncIterable only, no Effect types (design D3).
  */
 export type { FactoryEvent } from "./events";
+export { looksLikeSympySource, repairDisplay } from "./display";
 export { modelFromEnv } from "./env";
 export { cachedVerifier, claimHash } from "./ports";
 export type { Tier1Verdict, Tier2Verdict, VerdictCache, Verifier } from "./ports";

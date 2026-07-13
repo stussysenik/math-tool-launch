@@ -56,6 +56,9 @@ Rules:
 - For an INDEFINITE integral, write the constant of integration: Integral(2*x, x) =
   x**2 + C. Equality there is checked by differentiating both sides, so "+ C" is
   correct and costs you nothing. (A definite integral has a value — no constant.)
+- "prose" is one plain sentence for a student. Any mathematics in it goes in \\( … \\),
+  never SymPy source: write "factor out \\(x\\) from \\(3x^{2}+2x\\)", not
+  "factor x from 3*x**2+2*x".
 - Keep steps small: one rule application per step.
 - "justification.rule" is a machine id like "deriv.product_rule"; "cite" is the human-facing theorem/definition name.
 - Set "isFinal": true only when rhs is the fully simplified final answer.

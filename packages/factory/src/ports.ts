@@ -8,10 +8,15 @@ export type Tier2Verdict = "certified" | "failed" | "unavailable";
 /**
  * Transport port to the verifier sidecar. Implementations: HTTP (production),
  * scripted mocks (tests). Verdicts are positionally aligned with claims.
+ *
+ * `render` is display, not judgement: the sidecar owns SymPy, so it is the only
+ * thing that can turn a canonical form back into LaTeX. It answers `""` for
+ * anything it cannot render (see display.ts).
  */
 export interface Verifier {
   verify(claims: Claim[]): Promise<Tier1Verdict[]>;
   certify(claims: Claim[]): Promise<Tier2Verdict[]>;
+  render(canonical: string[]): Promise<string[]>;
 }
 
 /**
@@ -73,5 +78,9 @@ export const cachedVerifier = (verifier: Verifier, cache: VerdictCache): Verifie
         (misses) => verifier.certify(misses),
         (v) => v !== "unavailable",
       ),
+    // Straight through: the cache stores verdicts, and a rendering is not one.
+    // It is also keyed wrong for it — claimHash deliberately ignores `latex`,
+    // so two claims that differ only in display collide on one entry.
+    render: (canonical) => verifier.render(canonical),
   };
 };

@@ -26,11 +26,13 @@ export const scriptedModel = (objects: unknown[]): MockLanguageModelV4 => {
 /** Verifier that replays scripted verdict batches and records every call. */
 export const scriptedVerifier = (
   batches: Tier1Verdict[][],
-): Verifier & { verifyCalls: Claim[][]; certifyCalls: Claim[][] } => {
+  renderAs: (canonical: string) => string = () => "",
+): Verifier & { verifyCalls: Claim[][]; certifyCalls: Claim[][]; renderCalls: string[][] } => {
   let call = 0;
   const v = {
     verifyCalls: [] as Claim[][],
     certifyCalls: [] as Claim[][],
+    renderCalls: [] as string[][],
     verify: async (claims: Claim[]) => {
       v.verifyCalls.push(claims);
       const batch = batches[Math.min(call++, batches.length - 1)] ?? [];
@@ -39,6 +41,10 @@ export const scriptedVerifier = (
     certify: async (claims: Claim[]) => {
       v.certifyCalls.push(claims);
       return claims.map((): Tier2Verdict => "unavailable");
+    },
+    render: async (canonical: string[]) => {
+      v.renderCalls.push(canonical);
+      return canonical.map(renderAs);
     },
   };
   return v;

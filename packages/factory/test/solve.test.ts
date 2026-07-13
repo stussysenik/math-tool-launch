@@ -209,4 +209,28 @@ describe("solve — verifier-guided rejection sampling", () => {
     if (final.type !== "final") throw new Error("expected final");
     expect(final.chain.steps[0]!.verification.tier2Lean).toBe("unavailable");
   });
+
+  // Found by the live browser run (6.2): the generator wrote SymPy source into
+  // `latex`, which is the field the student reads and the one field nothing
+  // checked. A ✓ badge may never sit over unverified text.
+  it("no step, and no final answer, escapes with SymPy source in its display", async () => {
+    const model = scriptedModel([
+      computational,
+      { candidates: [candidate("2*x*exp(3*x) + 3*x**2*exp(3*x)", true)] },
+    ]);
+    // the helper's candidate() copies canonical into latex — exactly the defect
+    const verifier = scriptedVerifier([["passed"]], (c) => `RENDERED(${c})`);
+
+    const events = await collect(solve("differentiate x^2 e^(3x)", { model, verifier }));
+
+    const step = events.find((e) => e.type === "step");
+    if (step?.type !== "step") throw new Error("expected step");
+    expect(step.step.claim.rhs.latex).toBe("RENDERED(2*x*exp(3*x) + 3*x**2*exp(3*x))");
+
+    const final = events.at(-1)!;
+    if (final.type !== "final") throw new Error("expected final");
+    expect(final.chain.finalAnswer?.latex).toBe("RENDERED(2*x*exp(3*x) + 3*x**2*exp(3*x))");
+    // the proof is untouched — only the display was repaired
+    expect(final.chain.finalAnswer?.canonical).toBe("2*x*exp(3*x) + 3*x**2*exp(3*x)");
+  });
 });

@@ -17,6 +17,7 @@ from sympy import (
     Mul,
     diff,
     expand_complex,
+    latex,
     simplify,
     solveset,
     sympify,
@@ -124,6 +125,25 @@ def has_solution_set(lhs_src: str, rhs_src: str) -> bool:
         return False
 
     return bool(solveset(equation, var) == claimed)
+
+
+def render(src: str) -> str:
+    """LaTeX for a canonical expression — the display of the very thing we checked.
+
+    The generator writes `latex` and `canonical` as two independent fields, so
+    nothing stops it from putting SymPy source in the display slot. It does, on
+    roughly one step a solve: `diff(x**2, x)\\,exp(3*x)` reached the page and
+    rendered as itself. Worse than ugly — `latex` is what the student reads and
+    `canonical` is what we prove, so an unchecked display slot is the one place
+    a ✓ badge could sit over text nobody verified.
+
+    Rendering the canonical is the repair, because the canonical is the string
+    the CAS actually consumed. It is a fallback, not the default: `diff(...)` is
+    a *function* form and evaluates on sympify, so rendering it returns the
+    derivative rather than `d/dx(...)` — notation only the generator's own latex
+    carries. So we keep good latex and derive only what we must.
+    """
+    return latex(sympify(src))
 
 
 CHECKS = {

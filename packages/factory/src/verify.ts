@@ -34,8 +34,27 @@ const post = <V>(
     Effect.retry({ schedule: Schedule.exponential("300 millis"), times: 2 }),
   );
 
+/**
+ * Canonical → LaTeX. Display only, so it fails soft: any transport error yields
+ * empty strings and the caller keeps the latex it already had, rather than
+ * failing a step that has already earned its ✓.
+ */
+const postRender = (base: string, canonical: string[]): Promise<string[]> =>
+  fetch(`${base}/render`, {
+    method: "POST",
+    headers: { "content-type": "application/json" },
+    body: JSON.stringify({ canonical }),
+  })
+    .then(async (res) => {
+      if (!res.ok) throw new Error(`verifier /render → HTTP ${res.status}`);
+      const { latex } = (await res.json()) as { latex: string[] };
+      return latex.length === canonical.length ? latex : canonical.map(() => "");
+    })
+    .catch(() => canonical.map(() => ""));
+
 /** HTTP transport to the sidecar. Effect-typed internally, Promise at the port. */
 export const httpVerifier = (baseUrl: string): Verifier => ({
   verify: (claims) => Effect.runPromise(post<Tier1Verdict>(baseUrl, "/verify", claims)),
   certify: (claims) => Effect.runPromise(post<Tier2Verdict>(baseUrl, "/certify", claims)),
+  render: (canonical) => postRender(baseUrl, canonical),
 });
