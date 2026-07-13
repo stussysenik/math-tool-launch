@@ -35,6 +35,9 @@ importers:
       '@math/machines':
         specifier: workspace:^
         version: link:../../packages/machines
+      '@next/env':
+        specifier: 15.5.20
+        version: 15.5.20
       '@xstate/react':
         specifier: ^6.1.0
         version: 6.1.0(@types/react@19.2.17)(react@19.2.7)(xstate@5.32.4)

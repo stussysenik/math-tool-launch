@@ -17,6 +17,7 @@
     "@math/db": "workspace:*",
     "@math/factory": "workspace:*",
     "@math/machines": "workspace:^",
+    "@next/env": "15.5.20",
     "@xstate/react": "^6.1.0",
     "katex": "^0.17.0",
     "next": "^15.1.0",

@@ -56,6 +56,7 @@ export async function* solve(problem: string, deps: FactoryDeps): AsyncIterable<
   const steps: Step[] = [];
   for (let index = 0; index < MAX_STEPS; index++) {
     let winner: Candidate | undefined;
+    let generationFailed = false;
     const failedCanonicals: string[] = [];
 
     for (let round = 0; round < MAX_ROUNDS && winner === undefined; round++) {
@@ -65,7 +66,8 @@ export async function* solve(problem: string, deps: FactoryDeps): AsyncIterable<
           proposeCandidates(deps.model, problem, steps, failedCanonicals),
         );
       } catch {
-        break; // generation is down — exhaustion path below refuses honestly
+        generationFailed = true;
+        break;
       }
       const claims: Claim[] = candidates.map((c) => ({
         ...c.claim,
@@ -81,11 +83,16 @@ export async function* solve(problem: string, deps: FactoryDeps): AsyncIterable<
     }
 
     if (winner === undefined) {
+      // Distinguish the two ways an edge can fail. Conflating them would have
+      // the engine blame the verifier for a generator outage — the exact kind
+      // of unearned claim this system exists to refuse to make.
       yield {
         type: "refusal",
         chain: refusedChain(
           id,
-          "I could not construct a fully verified solution for this problem — every candidate step failed machine verification, and I won't show you unverified work.",
+          generationFailed
+            ? "I could not generate a next step — the reasoning model is unavailable or failed to respond. This is an outage on my side, not a judgement about your problem; please retry."
+            : "I could not construct a fully verified solution for this problem — every candidate step failed machine verification, and I won't show you unverified work.",
         ),
       };
       return;

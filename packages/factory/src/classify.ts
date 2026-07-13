@@ -52,6 +52,10 @@ export const classify = (
         schema: VerdictSchema,
         prompt: CLASSIFY_PROMPT + problem,
         temperature: 0,
+        // Bounded for the same reason as generate.ts: a reasoning model with an
+        // unbounded budget can think until finishReason "length" and return no
+        // JSON, which would surface here as an opaque refusal.
+        maxOutputTokens: 2048,
       }),
     catch: (cause) => new ClassifyError({ cause }),
   }).pipe(

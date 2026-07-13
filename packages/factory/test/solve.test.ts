@@ -2,7 +2,8 @@ import { describe, expect, it } from "vitest";
 import { ClaimChainSchema } from "@math/core-domain";
 import type { FactoryEvent } from "../src/events";
 import { MAX_ROUNDS, solve } from "../src/solve";
-import { candidate, computational, scriptedModel, scriptedVerifier } from "./helpers";
+import { MockLanguageModelV4 } from "ai/test";
+import { candidate, computational, jsonResult, scriptedModel, scriptedVerifier } from "./helpers";
 
 const collect = async (iter: AsyncIterable<FactoryEvent>) => {
   const events: FactoryEvent[] = [];
@@ -79,6 +80,30 @@ describe("solve — verifier-guided rejection sampling", () => {
     expect(events).toHaveLength(1);
     expect(events[0]!.type).toBe("refusal");
     expect(model.doGenerateCalls).toHaveLength(1); // classify only
+    expect(verifier.verifyCalls).toHaveLength(0);
+  });
+
+  it("blames the generator, not the verifier, when generation is down", async () => {
+    // Regression: a generator outage used to surface as "every candidate step
+    // failed machine verification" — the engine claiming the CAS rejected work
+    // the CAS never saw. Refusing honestly means naming the right cause.
+    let call = 0;
+    const model = new MockLanguageModelV4({
+      doGenerate: async () => {
+        if (call++ === 0) return jsonResult(computational);
+        throw new Error("upstream 503");
+      },
+    });
+    const verifier = scriptedVerifier([["passed"]]);
+
+    const events = await collect(solve("differentiate x^2 e^(3x)", { model, verifier }));
+
+    expect(events).toHaveLength(1);
+    const refusal = events[0]!;
+    if (refusal.type !== "refusal") throw new Error("expected refusal");
+    expect(refusal.chain.refusalReason).toContain("could not generate a next step");
+    expect(refusal.chain.refusalReason).not.toContain("failed machine verification");
+    // the CAS was never consulted, so nothing may be attributed to it
     expect(verifier.verifyCalls).toHaveLength(0);
   });
 

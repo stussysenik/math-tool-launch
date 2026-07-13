@@ -8,22 +8,28 @@ import { GenError } from "./errors";
  * What the model proposes per candidate — StepSchema minus the verification
  * block (verification is the oracle's to write, never the model's) plus the
  * chain-termination flag.
+ *
+ * Deliberately free of `minLength`/`minItems`/`maxItems`: this schema is sent
+ * over the wire as a strict JSON Schema, and strict structured-output backends
+ * (Cerebras, OpenAI) reject those keywords outright with a 400. They bought no
+ * safety here anyway — an empty or garbage `canonical` fails CAS verification,
+ * which is the actual gate. Candidate count is enforced below, in code.
  */
 const CandidateSchema = z.object({
   claim: z.object({
-    lhs: z.object({ latex: z.string().min(1), canonical: z.string().min(1) }),
-    rhs: z.object({ latex: z.string().min(1), canonical: z.string().min(1) }),
+    lhs: z.object({ latex: z.string(), canonical: z.string() }),
+    rhs: z.object({ latex: z.string(), canonical: z.string() }),
     relation: z.enum(["eq", "equiv"]),
     context: z.array(z.string()),
   }),
-  justification: z.object({ rule: z.string().min(1), cite: z.string().min(1) }),
+  justification: z.object({ rule: z.string(), cite: z.string() }),
   prose: z.string(),
   isFinal: z.boolean(),
 });
 export type Candidate = z.infer<typeof CandidateSchema>;
 
 const ProposalSchema = z.object({
-  candidates: z.array(CandidateSchema).min(1).max(3),
+  candidates: z.array(CandidateSchema),
 });
 
 const SYSTEM = `You produce ONE next step of a verified mathematical solution, as 3 candidate variants.
@@ -37,6 +43,15 @@ Rules:
 - The 3 candidates should be genuinely different framings of the next step, not copies.`;
 
 export const K = 3;
+
+/**
+ * Hard ceiling on a single proposal. Reasoning models bill "thinking" against
+ * the output budget, and an unbounded one can spend the entire budget reasoning
+ * and emit zero text tokens — the call then fails with finishReason "length"
+ * and no JSON at all, which reads downstream as "generation is down". Bounding
+ * it turns a silent stall into a fast, honest failure.
+ */
+const MAX_OUTPUT_TOKENS = 8192;
 
 const promptFor = (problem: string, chain: Step[], failedCanonicals: string[]): string => {
   const history =
@@ -70,6 +85,7 @@ export const proposeCandidates = (
         system: SYSTEM,
         prompt: promptFor(problem, chain, failedCanonicals),
         temperature: 0,
+        maxOutputTokens: MAX_OUTPUT_TOKENS,
       }),
     catch: (cause) => new GenError({ cause }),
   }).pipe(
@@ -78,5 +94,9 @@ export const proposeCandidates = (
       onTimeout: () => new GenError({ cause: "generation timeout" }),
     }),
     Effect.retry({ times: 2 }),
-    Effect.map(({ object }) => object.candidates),
+    Effect.flatMap(({ object }) =>
+      object.candidates.length === 0
+        ? Effect.fail(new GenError({ cause: "model proposed zero candidates" }))
+        : Effect.succeed(object.candidates.slice(0, K)),
+    ),
   );

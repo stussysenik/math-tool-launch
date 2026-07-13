@@ -117,9 +117,10 @@ every commit. Do not touch anything outside a task's scope.
       manually triggered until the verifier is deployed). Verify: CI green on
       a no-op commit.
       (Done: .github/workflows/ci.yml — check/verifier/e2e jobs on push,
-      eval-engine job behind workflow_dispatch with engine_url input. Every
-      job's command verified green locally; the no-op-commit run itself
-      needs a GitHub remote, which this repo does not have yet.)
+      eval-engine job behind workflow_dispatch with engine_url input.
+      Verified for real: remote created 2026-07-13, first push ran CI green
+      — verifier 21s, check 1m41s, e2e (Playwright + Lighthouse) 2m25s;
+      eval-engine correctly skipped on push. Run 29260692200.)
 
 ## 6. Exit criteria (Phase-1 done bar — do not declare done without all)
 
