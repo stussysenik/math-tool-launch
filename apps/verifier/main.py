@@ -64,10 +64,10 @@ def _kill_pool() -> None:
     dead.shutdown(wait=False, cancel_futures=True)
 
 
-def _equivalent(lhs_src: str, rhs_src: str) -> bool:
-    """Run the CAS check under the timeout budget. Raises on timeout/parse failure."""
+def _decide(relation: str, lhs_src: str, rhs_src: str) -> bool:
+    """Run the claim's CAS check under the timeout budget. Raises on timeout/parse failure."""
     with _lock:
-        future = _get_pool().submit(cas.equivalent, lhs_src, rhs_src)
+        future = _get_pool().submit(cas.check, relation, lhs_src, rhs_src)
         try:
             return future.result(timeout=TIMEOUT_S)
         except (TimeoutError, BrokenExecutor):
@@ -76,10 +76,11 @@ def _equivalent(lhs_src: str, rhs_src: str) -> bool:
 
 
 def check(claim: Claim) -> str:
-    if claim.relation not in ("eq", "equiv"):
-        return "failed"  # only equational claims are Tier-1 checkable for now
+    """Verdict for one claim. Every path that is not a decided `True` fails closed."""
+    if claim.relation not in cas.CHECKS:
+        return "failed"  # `implies`/`approx` have no Tier-1 decision procedure yet
     try:
-        return "passed" if _equivalent(claim.lhs.canonical, claim.rhs.canonical) else "failed"
+        return "passed" if _decide(claim.relation, claim.lhs.canonical, claim.rhs.canonical) else "failed"
     except Exception:
         return "failed"  # timeout, parse error, SymPy blowup — all fail closed
 

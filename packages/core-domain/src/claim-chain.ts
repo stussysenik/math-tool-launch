@@ -8,7 +8,19 @@ import { z } from "zod";
  * prose is annotation and is never load-bearing.
  */
 
-export const RelationSchema = z.enum(["eq", "equiv", "implies", "approx"]);
+/**
+ * What a step asserts. A relation lives here only once SymPy can decide it
+ * (`apps/verifier/cas.py`); anything else fails closed and is never rendered.
+ *
+ * - `eq` / `equiv` — a rewrite. Where an *indefinite* integral appears, equality
+ *   is compared up to an additive constant, because that is what `∫f dx = F`
+ *   means. The verifier reads that from the claim's shape, not from a label.
+ * - `solution-set` — lhs is `Eq(...)` in one unknown, rhs is the `FiniteSet` of
+ *   ALL its solutions. `x = 2` is not an `eq` claim: as expressions, x is not 2,
+ *   so solving for x had no expressible claim at all and was always refused.
+ * - `implies` / `approx` — no Tier-1 decision procedure; always fail the gate.
+ */
+export const RelationSchema = z.enum(["eq", "equiv", "solution-set", "implies", "approx"]);
 
 /** Every expression carries a display form and a machine form. */
 export const ExprSchema = z.object({

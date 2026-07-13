@@ -64,6 +64,93 @@ def test_unsupported_relation_fails() -> None:
     assert verdicts(claim("x", "x", relation="implies")) == ["failed"]
 
 
+def test_eulers_formula_is_decidable() -> None:
+    # simplify alone will not take a complex exponential to rectangular form, so
+    # every "express e^{iθ} as a + bi" step was reported unverifiable and refused
+    # — the CAS's weakness charged to the student's step.
+    assert verdicts(
+        claim("exp(I*pi/6)", "sqrt(3)/2 + I/2"),
+        claim("exp(I*pi/3)", "1/2 + sqrt(3)*I/2"),
+        claim("exp(I*x)", "cos(x) + I*sin(x)"),
+    ) == ["passed", "passed", "passed"]
+
+
+def test_complex_normalisation_does_not_weaken_the_gate() -> None:
+    # expand_complex is a rewriting, not a relaxation: a wrong rectangular form
+    # (swapped parts, flipped sign) must still fail.
+    assert verdicts(
+        claim("exp(I*pi/6)", "1/2 + sqrt(3)*I/2"),
+        claim("exp(I*pi/6)", "sqrt(3)/2 - I/2"),
+        claim("exp(I*x)", "cos(x) - I*sin(x)"),
+    ) == ["failed", "failed", "failed"]
+
+
+def test_indefinite_integral_tolerates_the_constant_of_integration() -> None:
+    # "+ C" is what a correct answer looks like, and under literal equality it was
+    # the one form guaranteed to fail — the student had to match SymPy's private
+    # choice of constant. No relation label required: the Integral says so itself.
+    assert verdicts(
+        claim("Integral(2*x, x)", "x**2 + C"),
+        claim("Integral(2*x, x)", "x**2"),
+        claim("Integral(2*x, x)", "x**2 + 7"),
+        claim("Integral(x*exp(x), x)", "exp(x)*(x - 1) + C"),
+    ) == ["passed", "passed", "passed", "passed"]
+
+
+def test_up_to_a_constant_still_rejects_a_wrong_antiderivative() -> None:
+    # Permissive about the constant, not about the function.
+    assert verdicts(
+        claim("Integral(2*x, x)", "x**3 + C"),
+        claim("Integral(x*exp(x), x)", "exp(x)*(x + 1)"),
+    ) == ["failed", "failed"]
+
+
+def test_definite_integral_is_compared_exactly() -> None:
+    # A definite integral has a *value*. Comparing it up to a constant would badge
+    # "∫₀¹2x dx = 1 + C" — and any other number — as verified.
+    assert verdicts(
+        claim("Integral(2*x, (x, 0, 1))", "1"),
+        claim("Integral(2*x, (x, 0, 1))", "1 + C"),
+        claim("Integral(2*x, (x, 0, 1))", "2"),
+    ) == ["passed", "failed", "failed"]
+
+
+def test_a_constant_still_matters_where_no_integral_is_claimed() -> None:
+    # The up-to-a-constant rule is scoped to the notation that means it. Nothing
+    # else may drift by a constant.
+    assert verdicts(claim("x**2", "x**2 + 5"), claim("diff(x**2, x)", "2*x + 1")) == [
+        "failed",
+        "failed",
+    ]
+
+
+def test_solution_set_verifies_solving_for_x() -> None:
+    # The step the engine refused a quadratic over.
+    assert verdicts(
+        claim("Eq(x**2 - 5*x + 6, 0)", "FiniteSet(2, 3)", relation="solution-set"),
+        claim("Eq(x**2 - 5*x + 6, 0)", "{3, 2}", relation="solution-set"),
+        claim("Eq(x**2 + 1, 0)", "FiniteSet(-I, I)", relation="solution-set"),
+    ) == ["passed", "passed", "passed"]
+
+
+def test_solution_set_rejects_missing_and_spurious_roots() -> None:
+    assert verdicts(
+        claim("Eq(x**2 - 5*x + 6, 0)", "FiniteSet(2)", relation="solution-set"),
+        claim("Eq(x**2 - 5*x + 6, 0)", "FiniteSet(2, 3, 4)", relation="solution-set"),
+        claim("Eq(x**2 - 5*x + 6, 0)", "FiniteSet(1, 6)", relation="solution-set"),
+    ) == ["failed", "failed", "failed"]
+
+
+def test_solution_set_fails_closed_without_a_single_unknown() -> None:
+    # No lone free symbol to solve for, and a non-equation lhs: guessing the
+    # student's intended unknown is not a thing a verifier may do.
+    assert verdicts(
+        claim("Eq(a*x**2 + b*x + c, 0)", "FiniteSet(2, 3)", relation="solution-set"),
+        claim("x**2 - 5*x + 6", "FiniteSet(2, 3)", relation="solution-set"),
+        claim("Eq(x**2 - 5*x + 6, 0)", "2", relation="solution-set"),
+    ) == ["failed", "failed", "failed"]
+
+
 def test_timeout_fails_and_pool_recovers() -> None:
     """A future that never settles is a hang, deterministically."""
 
