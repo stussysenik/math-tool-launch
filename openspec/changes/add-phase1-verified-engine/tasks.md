@@ -33,30 +33,40 @@ every commit. Do not touch anything outside a task's scope.
 - [x] 2.2 Dockerfile (uvicorn, non-root) + `fly.toml` or Railway config.
       Verify: `docker build` + container answers `POST /verify`.
       (Done: non-root container built + curl-verified /verify and /certify.)
-- [ ] 2.3 Verdict cache: Postgres `verdict_cache(claim_hash pk, tier, verdict,
+- [x] 2.3 Verdict cache: Postgres `verdict_cache(claim_hash pk, tier, verdict,
       created_at)` via Drizzle in a new `packages/db`; factory consults before
       calling the sidecar. Verify: unit test — second identical claim performs
       no HTTP call (mock transport).
+      (Done: cachedVerifier port wrapper in factory + Drizzle store in
+      packages/db; 4 cache tests incl. no-HTTP-on-hit and mixed-batch
+      alignment; tier-2 "unavailable" deliberately not cached.)
 
 ## 3. Factory pipeline (`packages/factory`, new — the core)
 
-- [ ] 3.1 Scaffold package (Effect.ts, AI SDK, `@math/core-domain` dep);
+- [x] 3.1 Scaffold package (Effect.ts, AI SDK, `@math/core-domain` dep);
       classifier: computational vs refuse (word/proof), with unit tests over
       the 2 corpus refusal controls + 6 authored edge cases. Verify: vitest.
-- [ ] 3.2 Step generator: k=3 candidates via AI SDK (`generateObject` against
+      (Done: heuristic proof fast-path + LLM verdict; 8 classify tests.)
+- [x] 3.2 Step generator: k=3 candidates via AI SDK (`generateObject` against
       a step JSON schema derived from `StepSchema`), temp 0, provider from
       env. Typed errors + timeouts + bounded retry via Effect. Verify: vitest
       with mocked model.
-- [ ] 3.3 Rejection-sampling loop: batch Tier-1 verify k candidates in one
+      (Done: AI SDK v7; Cerebras/GLM-Modal via env; retry×2 verified.)
+- [x] 3.3 Rejection-sampling loop: batch Tier-1 verify k candidates in one
       `/verify` call; emit first pass; resample failed edge ≤3 rounds; chain
       cap 24 steps; exhaustion → refusal chain. Public API:
       `solve(problem: string): AsyncIterable<FactoryEvent>` (no Effect types
       exported). Verify: vitest with scripted verifier mock — hallucinated
       candidate never surfaces in emitted events.
-- [ ] 3.4 SSE route handler in `apps/web` (`app/api/solve/route.ts`) bridging
+      (Done: 5 solve tests — hallucination containment, schema-valid
+      reassembly, exhaustion refusal, word-problem short-circuit, honest
+      tier-2 badge.)
+- [x] 3.4 SSE route handler in `apps/web` (`app/api/solve/route.ts`) bridging
       `solve()` to `step|badge|final|refusal` events; reassembled output
       passes `ClaimChainSchema.safeParse` (integration test). Verify: vitest +
       route test.
+      (Done: encode/parse SSE helpers in factory; route test reassembles the
+      stream and safeParse passes; 400 on malformed body.)
 
 ## 4. Walkthrough UI (depends on 3.4)
 

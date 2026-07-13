@@ -6,13 +6,17 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run --passWithNoTests"
   },
   "dependencies": {
     "@math/core-domain": "workspace:*",
     "next": "^15.1.0",
     "react": "^19.0.0",
-    "react-dom": "^19.0.0"
+    "react-dom": "^19.0.0",
+    "@math/factory": "workspace:*",
+    "@math/db": "workspace:*",
+    "zod": "^3.24.0"
   },
   "devDependencies": {
     "@next/bundle-analyzer": "^16.2.10",
@@ -22,6 +26,7 @@
     "@unocss/postcss": "^66.0.0",
     "babel-plugin-react-compiler": "latest",
     "typescript": "^5.7.0",
-    "unocss": "^66.0.0"
+    "unocss": "^66.0.0",
+    "vitest": "^3.0.0"
   }
 }

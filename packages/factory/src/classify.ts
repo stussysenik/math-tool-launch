@@ -1,0 +1,69 @@
+import { generateObject, type LanguageModel } from "ai";
+import { Effect } from "effect";
+import { z } from "zod";
+import { ClassifyError } from "./errors";
+
+export type Classification = { kind: "computational" } | { kind: "refuse"; reason: string };
+
+export const SUPPORTED_CLASSES =
+  "computational math-methods problems: differentiation, integration, limits, " +
+  "series, complex numbers, ODEs, Laplace/Fourier transforms, linear algebra, " +
+  "vector calculus, partial derivatives";
+
+const refusal = (what: string): Classification => ({
+  kind: "refuse",
+  reason:
+    `This is ${what}, which I can't machine-verify yet — and I won't hand you ` +
+    `unverified steps. I currently support ${SUPPORTED_CLASSES}.`,
+});
+
+/** Unambiguous proof-question markers — refused without spending an LLM call. */
+const PROOF_RE = /\b(prove|proof|show that|prove or disprove|demonstrate that)\b/i;
+
+const VerdictSchema = z.object({
+  category: z.enum(["computational", "word-problem", "proof"]),
+});
+
+const CLASSIFY_PROMPT = `Classify the following math input.
+
+- "computational": a symbolic computation over explicit expressions (differentiate, integrate, solve an ODE, sum a series, transform, ...)
+- "word-problem": a narrative/story problem that must first be translated into equations
+- "proof": asks to prove, show, or justify a general statement
+
+Input:
+`;
+
+/**
+ * Classifier — heuristic fast-path for unambiguous proofs, LLM for the rest.
+ * A false "computational" is safe: the chain then fails verification and
+ * exits as a refusal (design: risks). A false refusal is honest but rude,
+ * so the LLM only sees genuinely ambiguous inputs.
+ */
+export const classify = (
+  problem: string,
+  model: LanguageModel,
+): Effect.Effect<Classification, ClassifyError> => {
+  if (PROOF_RE.test(problem)) return Effect.succeed(refusal("a proof-based question"));
+
+  return Effect.tryPromise({
+    try: () =>
+      generateObject({
+        model,
+        schema: VerdictSchema,
+        prompt: CLASSIFY_PROMPT + problem,
+        temperature: 0,
+      }),
+    catch: (cause) => new ClassifyError({ cause }),
+  }).pipe(
+    Effect.timeoutFail({
+      duration: "15 seconds",
+      onTimeout: () => new ClassifyError({ cause: "classify timeout" }),
+    }),
+    Effect.retry({ times: 1 }),
+    Effect.map(({ object }) => {
+      if (object.category === "word-problem") return refusal("a word problem");
+      if (object.category === "proof") return refusal("a proof-based question");
+      return { kind: "computational" } as const;
+    }),
+  );
+};

@@ -1,0 +1,25 @@
+{
+  "name": "@math/factory",
+  "version": "0.0.1",
+  "private": true,
+  "type": "module",
+  "main": "src/index.ts",
+  "types": "src/index.ts",
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@ai-sdk/openai-compatible": "^3.0.7",
+    "@math/core-domain": "workspace:*",
+    "ai": "^7.0.22",
+    "effect": "^3.21.4",
+    "zod": "^3.24.0"
+  },
+  "devDependencies": {
+    "@ai-sdk/provider": "^4.0.3",
+    "@types/node": "^22.0.0",
+    "typescript": "^5.7.0",
+    "vitest": "^3.0.0"
+  }
+}
