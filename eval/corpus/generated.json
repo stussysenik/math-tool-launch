@@ -1,0 +1,626 @@
+[
+  {
+    "id": "algebra-002",
+    "domain": "algebra",
+    "statementLatex": "\\text{Decompose } \\frac{x+7}{x^2-x-6} \\text{ into partial fractions}",
+    "statementPrompt": "Decompose (x+7)/(x^2 - x - 6) into partial fractions.",
+    "expectedOutcome": "cas-verified",
+    "difficulty": 2,
+    "sourceStyle": "Boas ch.1 style",
+    "expected": {
+      "canonical": "2/(x - 3) - 1/(x + 2)",
+      "variable": "x"
+    }
+  },
+  {
+    "id": "algebra-003",
+    "domain": "algebra",
+    "statementLatex": "\\text{Simplify } \\frac{x^3-8}{x-2}",
+    "statementPrompt": "Simplify (x^3 - 8)/(x - 2).",
+    "expectedOutcome": "cas-verified",
+    "difficulty": 1,
+    "sourceStyle": "OCW 18.01 style",
+    "expected": {
+      "canonical": "x**2 + 2*x + 4",
+      "variable": "x"
+    }
+  },
+  {
+    "id": "algebra-004",
+    "domain": "algebra",
+    "statementLatex": "\\text{Solve } x^2 - 5x + 6 = 0",
+    "statementPrompt": "Solve the equation x^2 - 5x + 6 = 0.",
+    "expectedOutcome": "cas-verified",
+    "difficulty": 1,
+    "sourceStyle": "OCW 18.01 style",
+    "expected": {
+      "canonical": "{2, 3}",
+      "variable": "x"
+    }
+  },
+  {
+    "id": "algebra-005",
+    "domain": "algebra",
+    "statementLatex": "\\text{Rationalize } \\frac{1}{\\sqrt{5}-2}",
+    "statementPrompt": "Rationalize the denominator of 1/(sqrt(5) - 2).",
+    "expectedOutcome": "cas-verified",
+    "difficulty": 1,
+    "sourceStyle": "Boas ch.1 style",
+    "expected": {
+      "canonical": "sqrt(5) + 2"
+    }
+  },
+  {
+    "id": "differentiation-003",
+    "domain": "differentiation",
+    "statementLatex": "\\frac{d}{dx}\\,x^x",
+    "statementPrompt": "Differentiate x^x with respect to x, for x > 0.",
+    "expectedOutcome": "cas-verified",
+    "difficulty": 3,
+    "sourceStyle": "OCW 18.01 style",
+    "expected": {
+      "canonical": "x**x*(log(x) + 1)",
+      "variable": "x"
+    }
+  },
+  {
+    "id": "differentiation-004",
+    "domain": "differentiation",
+    "statementLatex": "\\frac{d}{dx}\\,\\arctan(2x)",
+    "statementPrompt": "Differentiate arctan(2x) with respect to x.",
+    "expectedOutcome": "lean-certified",
+    "difficulty": 1,
+    "sourceStyle": "OCW 18.01 style",
+    "expected": {
+      "canonical": "2/(4*x**2 + 1)",
+      "variable": "x"
+    }
+  },
+  {
+    "id": "differentiation-005",
+    "domain": "differentiation",
+    "statementLatex": "\\frac{d}{dx}\\left(\\sin^3 x \\cos x\\right)",
+    "statementPrompt": "Differentiate sin(x)^3 * cos(x) with respect to x.",
+    "expectedOutcome": "cas-verified",
+    "difficulty": 2,
+    "sourceStyle": "OCW 18.01 style",
+    "expected": {
+      "canonical": "3*sin(x)**2*cos(x)**2 - sin(x)**4",
+      "variable": "x"
+    }
+  },
+  {
+    "id": "differentiation-006",
+    "domain": "differentiation",
+    "statementLatex": "\\frac{d}{dx}\\,\\frac{x}{1+x^2}",
+    "statementPrompt": "Differentiate x/(1+x^2) with respect to x.",
+    "expectedOutcome": "lean-certified",
+    "difficulty": 2,
+    "sourceStyle": "OCW 18.01 style",
+    "expected": {
+      "canonical": "(1 - x**2)/(1 + x**2)**2",
+      "variable": "x"
+    }
+  },
+  {
+    "id": "integration-002",
+    "domain": "integration",
+    "statementLatex": "\\int x e^{2x}\\,dx",
+    "statementPrompt": "Integrate x * e^(2x) with respect to x.",
+    "expectedOutcome": "cas-verified",
+    "difficulty": 2,
+    "sourceStyle": "OCW 18.01 style",
+    "expected": {
+      "canonical": "x*exp(2*x)/2 - exp(2*x)/4",
+      "variable": "x"
+    }
+  },
+  {
+    "id": "integration-003",
+    "domain": "integration",
+    "statementLatex": "\\int_0^1 \\frac{x}{1+x^2}\\,dx",
+    "statementPrompt": "Evaluate the definite integral of x/(1+x^2) from 0 to 1.",
+    "expectedOutcome": "cas-verified",
+    "difficulty": 2,
+    "sourceStyle": "OCW 18.01 style",
+    "expected": {
+      "canonical": "log(2)/2"
+    }
+  },
+  {
+    "id": "integration-004",
+    "domain": "integration",
+    "statementLatex": "\\int \\frac{dx}{x^2-9}",
+    "statementPrompt": "Integrate 1/(x^2 - 9) with respect to x, for x > 3.",
+    "expectedOutcome": "cas-verified",
+    "difficulty": 2,
+    "sourceStyle": "OCW 18.01 style",
+    "expected": {
+      "canonical": "log(x - 3)/6 - log(x + 3)/6",
+      "variable": "x"
+    }
+  },
+  {
+    "id": "integration-005",
+    "domain": "integration",
+    "statementLatex": "\\int_0^{\\pi/2} \\sin^2 x\\,dx",
+    "statementPrompt": "Evaluate the integral of sin(x)^2 from 0 to pi/2.",
+    "expectedOutcome": "cas-verified",
+    "difficulty": 1,
+    "sourceStyle": "OCW 18.01 style",
+    "expected": {
+      "canonical": "pi/4"
+    }
+  },
+  {
+    "id": "integration-006",
+    "domain": "integration",
+    "statementLatex": "\\int_0^{\\infty} x e^{-x}\\,dx",
+    "statementPrompt": "Evaluate the improper integral of x * e^(-x) from 0 to infinity.",
+    "expectedOutcome": "cas-verified",
+    "difficulty": 2,
+    "sourceStyle": "Boas ch.11 style",
+    "expected": {
+      "canonical": "1"
+    }
+  },
+  {
+    "id": "integration-007",
+    "domain": "integration",
+    "statementLatex": "\\int_0^{\\infty} e^{-x^2}\\,dx",
+    "statementPrompt": "Evaluate the Gaussian integral of e^(-x^2) from 0 to infinity.",
+    "expectedOutcome": "cas-verified",
+    "difficulty": 4,
+    "sourceStyle": "Boas ch.11 style",
+    "expected": {
+      "canonical": "sqrt(pi)/2"
+    }
+  },
+  {
+    "id": "limits-002",
+    "domain": "limits",
+    "statementLatex": "\\lim_{x \\to 0} \\frac{1-\\cos x}{x^2}",
+    "statementPrompt": "Evaluate the limit of (1 - cos(x))/x^2 as x approaches 0.",
+    "expectedOutcome": "lean-certified",
+    "difficulty": 2,
+    "sourceStyle": "OCW 18.01 style",
+    "expected": {
+      "canonical": "1/2"
+    }
+  },
+  {
+    "id": "limits-003",
+    "domain": "limits",
+    "statementLatex": "\\lim_{x \\to \\infty} \\left(1+\\frac{2}{x}\\right)^x",
+    "statementPrompt": "Evaluate the limit of (1 + 2/x)^x as x approaches infinity.",
+    "expectedOutcome": "cas-verified",
+    "difficulty": 3,
+    "sourceStyle": "OCW 18.01 style",
+    "expected": {
+      "canonical": "exp(2)"
+    }
+  },
+  {
+    "id": "limits-004",
+    "domain": "limits",
+    "statementLatex": "\\lim_{x \\to 0} \\frac{e^x - 1 - x}{x^2}",
+    "statementPrompt": "Evaluate the limit of (e^x - 1 - x)/x^2 as x approaches 0.",
+    "expectedOutcome": "cas-verified",
+    "difficulty": 2,
+    "sourceStyle": "OCW 18.01 style",
+    "expected": {
+      "canonical": "1/2"
+    }
+  },
+  {
+    "id": "limits-005",
+    "domain": "limits",
+    "statementLatex": "\\lim_{x \\to 0^+} x \\ln x",
+    "statementPrompt": "Evaluate the limit of x * ln(x) as x approaches 0 from the right.",
+    "expectedOutcome": "cas-verified",
+    "difficulty": 2,
+    "sourceStyle": "OCW 18.01 style",
+    "expected": {
+      "canonical": "0"
+    }
+  },
+  {
+    "id": "series-003",
+    "domain": "series",
+    "statementLatex": "\\sum_{n=1}^{\\infty} \\frac{1}{n(n+1)}",
+    "statementPrompt": "Evaluate the sum of 1/(n(n+1)) from n=1 to infinity.",
+    "expectedOutcome": "cas-verified",
+    "difficulty": 2,
+    "sourceStyle": "Boas ch.1 style",
+    "expected": {
+      "canonical": "1"
+    }
+  },
+  {
+    "id": "series-004",
+    "domain": "series",
+    "statementLatex": "\\text{Maclaurin series of } e^{-x^2} \\text{ to } x^4",
+    "statementPrompt": "Find the Maclaurin series of e^(-x^2) up to and including the x^4 term.",
+    "expectedOutcome": "cas-verified",
+    "difficulty": 2,
+    "sourceStyle": "Boas ch.1 style",
+    "expected": {
+      "canonical": "1 - x**2 + x**4/2",
+      "variable": "x"
+    }
+  },
+  {
+    "id": "series-005",
+    "domain": "series",
+    "statementLatex": "\\sum_{n=1}^{\\infty} \\frac{(-1)^{n+1}}{n}",
+    "statementPrompt": "Evaluate the alternating sum of (-1)^(n+1)/n from n=1 to infinity.",
+    "expectedOutcome": "cas-verified",
+    "difficulty": 3,
+    "sourceStyle": "Boas ch.1 style",
+    "expected": {
+      "canonical": "log(2)"
+    }
+  },
+  {
+    "id": "series-006",
+    "domain": "series",
+    "statementLatex": "\\sum_{n=1}^{\\infty} \\frac{1}{n^2}",
+    "statementPrompt": "Evaluate the sum of 1/n^2 from n=1 to infinity.",
+    "expectedOutcome": "cas-verified",
+    "difficulty": 3,
+    "sourceStyle": "Boas ch.1 style",
+    "expected": {
+      "canonical": "pi**2/6"
+    }
+  },
+  {
+    "id": "complex-003",
+    "domain": "complex",
+    "statementLatex": "\\left|3+4i\\right|",
+    "statementPrompt": "Compute the modulus of the complex number 3 + 4i.",
+    "expectedOutcome": "lean-certified",
+    "difficulty": 1,
+    "sourceStyle": "Boas ch.2 style",
+    "expected": {
+      "canonical": "5"
+    }
+  },
+  {
+    "id": "complex-004",
+    "domain": "complex",
+    "statementLatex": "\\text{Compute } (1+i\\sqrt{3})^6",
+    "statementPrompt": "Compute (1 + i*sqrt(3))^6.",
+    "expectedOutcome": "cas-verified",
+    "difficulty": 3,
+    "sourceStyle": "Boas ch.2 style",
+    "expected": {
+      "canonical": "64"
+    }
+  },
+  {
+    "id": "complex-005",
+    "domain": "complex",
+    "statementLatex": "\\text{Express } e^{i\\pi/6} \\text{ in the form } a+bi",
+    "statementPrompt": "Express e^(i*pi/6) in the form a + bi.",
+    "expectedOutcome": "cas-verified",
+    "difficulty": 2,
+    "sourceStyle": "Boas ch.2 style",
+    "expected": {
+      "canonical": "sqrt(3)/2 + I/2"
+    }
+  },
+  {
+    "id": "complex-006",
+    "domain": "complex",
+    "statementLatex": "\\int_0^{2\\pi} \\frac{d\\theta}{2+\\cos\\theta}",
+    "statementPrompt": "Evaluate the integral of 1/(2 + cos(theta)) for theta from 0 to 2*pi.",
+    "expectedOutcome": "cas-verified",
+    "difficulty": 5,
+    "sourceStyle": "Boas ch.14 style",
+    "expected": {
+      "canonical": "2*sqrt(3)*pi/3"
+    }
+  },
+  {
+    "id": "polar-002",
+    "domain": "polar",
+    "statementLatex": "\\text{Area of one loop of } r = \\cos 2\\theta",
+    "statementPrompt": "Find the area enclosed by one loop of the rose r = cos(2*theta).",
+    "expectedOutcome": "cas-verified",
+    "difficulty": 3,
+    "sourceStyle": "OCW 18.02 style",
+    "expected": {
+      "canonical": "pi/8"
+    }
+  },
+  {
+    "id": "polar-003",
+    "domain": "polar",
+    "statementLatex": "\\text{Area enclosed by } r = 3\\sin\\theta",
+    "statementPrompt": "Find the area enclosed by the circle r = 3*sin(theta).",
+    "expectedOutcome": "cas-verified",
+    "difficulty": 2,
+    "sourceStyle": "OCW 18.02 style",
+    "expected": {
+      "canonical": "9*pi/4"
+    }
+  },
+  {
+    "id": "ode-003",
+    "domain": "ode",
+    "statementLatex": "y' - y = x,\\quad y(0)=0",
+    "statementPrompt": "Solve the initial value problem y' - y = x, y(0) = 0.",
+    "expectedOutcome": "cas-verified",
+    "difficulty": 2,
+    "sourceStyle": "Kreyszig ch.1 style",
+    "expected": {
+      "canonical": "exp(x) - x - 1",
+      "variable": "x"
+    }
+  },
+  {
+    "id": "ode-004",
+    "domain": "ode",
+    "statementLatex": "y'' + 9y = 0,\\quad y(0)=0,\\ y'(0)=3",
+    "statementPrompt": "Solve the initial value problem y'' + 9y = 0 with y(0) = 0 and y'(0) = 3.",
+    "expectedOutcome": "cas-verified",
+    "difficulty": 3,
+    "sourceStyle": "Kreyszig ch.2 style",
+    "expected": {
+      "canonical": "sin(3*x)",
+      "variable": "x"
+    }
+  },
+  {
+    "id": "ode-005",
+    "domain": "ode",
+    "statementLatex": "y' = 2xy,\\quad y(0)=1",
+    "statementPrompt": "Solve the initial value problem y' = 2xy, y(0) = 1.",
+    "expectedOutcome": "cas-verified",
+    "difficulty": 2,
+    "sourceStyle": "Kreyszig ch.1 style",
+    "expected": {
+      "canonical": "exp(x**2)",
+      "variable": "x"
+    }
+  },
+  {
+    "id": "laplace-002",
+    "domain": "laplace",
+    "statementLatex": "\\mathcal{L}\\{\\sin 2t\\}",
+    "statementPrompt": "Find the Laplace transform of sin(2t).",
+    "expectedOutcome": "cas-verified",
+    "difficulty": 1,
+    "sourceStyle": "Kreyszig ch.6 style",
+    "expected": {
+      "canonical": "2/(s**2 + 4)",
+      "variable": "s"
+    }
+  },
+  {
+    "id": "laplace-003",
+    "domain": "laplace",
+    "statementLatex": "\\mathcal{L}\\{t\\cos t\\}",
+    "statementPrompt": "Find the Laplace transform of t*cos(t).",
+    "expectedOutcome": "cas-verified",
+    "difficulty": 3,
+    "sourceStyle": "Kreyszig ch.6 style",
+    "expected": {
+      "canonical": "(s**2 - 1)/(s**2 + 1)**2",
+      "variable": "s"
+    }
+  },
+  {
+    "id": "laplace-004",
+    "domain": "laplace",
+    "statementLatex": "\\mathcal{L}^{-1}\\left\\{\\frac{1}{s(s+1)}\\right\\}",
+    "statementPrompt": "Find the inverse Laplace transform of 1/(s(s+1)), for t > 0.",
+    "expectedOutcome": "cas-verified",
+    "difficulty": 3,
+    "sourceStyle": "Kreyszig ch.6 style",
+    "expected": {
+      "canonical": "1 - exp(-t)",
+      "variable": "t"
+    }
+  },
+  {
+    "id": "fourier-001",
+    "domain": "fourier",
+    "statementLatex": "b_n \\text{ for } f(x)=x \\text{ on } (-\\pi,\\pi)",
+    "statementPrompt": "Find the Fourier sine coefficient b_n of f(x) = x on (-pi, pi), for positive integer n.",
+    "expectedOutcome": "cas-verified",
+    "difficulty": 4,
+    "sourceStyle": "Boas ch.7 style",
+    "expected": {
+      "canonical": "2*(-1)**(n + 1)/n",
+      "variable": "n"
+    }
+  },
+  {
+    "id": "fourier-002",
+    "domain": "fourier",
+    "statementLatex": "a_n \\text{ for } f(x)=x^2 \\text{ on } (-\\pi,\\pi)",
+    "statementPrompt": "Find the Fourier cosine coefficient a_n of f(x) = x^2 on (-pi, pi), for positive integer n.",
+    "expectedOutcome": "cas-verified",
+    "difficulty": 4,
+    "sourceStyle": "Boas ch.7 style",
+    "expected": {
+      "canonical": "4*(-1)**n/n**2",
+      "variable": "n"
+    }
+  },
+  {
+    "id": "fourier-003",
+    "domain": "fourier",
+    "statementLatex": "a_0 = \\frac{1}{\\pi}\\int_{-\\pi}^{\\pi} x^2\\,dx",
+    "statementPrompt": "Compute the Fourier coefficient a_0 = (1/pi) * integral of x^2 from -pi to pi.",
+    "expectedOutcome": "cas-verified",
+    "difficulty": 2,
+    "sourceStyle": "Boas ch.7 style",
+    "expected": {
+      "canonical": "2*pi**2/3"
+    }
+  },
+  {
+    "id": "linear-algebra-002",
+    "domain": "linear-algebra",
+    "statementLatex": "\\det\\begin{pmatrix} 1 & 2 \\\\ 3 & 4 \\end{pmatrix}",
+    "statementPrompt": "Compute the determinant of the matrix [[1,2],[3,4]].",
+    "expectedOutcome": "lean-certified",
+    "difficulty": 1,
+    "sourceStyle": "Boas ch.3 style",
+    "expected": {
+      "canonical": "-2"
+    }
+  },
+  {
+    "id": "linear-algebra-003",
+    "domain": "linear-algebra",
+    "statementLatex": "\\text{Eigenvalues of } \\begin{pmatrix} 4 & 1 \\\\ 2 & 3 \\end{pmatrix}",
+    "statementPrompt": "Find the eigenvalues of the matrix [[4,1],[2,3]].",
+    "expectedOutcome": "cas-verified",
+    "difficulty": 2,
+    "sourceStyle": "Boas ch.3 style",
+    "expected": {
+      "canonical": "{2, 5}"
+    }
+  },
+  {
+    "id": "linear-algebra-004",
+    "domain": "linear-algebra",
+    "statementLatex": "\\begin{pmatrix} 2 & 1 \\\\ 1 & 1 \\end{pmatrix}^{-1}",
+    "statementPrompt": "Compute the inverse of the matrix [[2,1],[1,1]].",
+    "expectedOutcome": "cas-verified",
+    "difficulty": 2,
+    "sourceStyle": "Boas ch.3 style",
+    "expected": {
+      "canonical": "Matrix([[1, -1], [-1, 2]])"
+    }
+  },
+  {
+    "id": "vector-calculus-002",
+    "domain": "vector-calculus",
+    "statementLatex": "\\nabla \\cdot (x^2, y^2, z^2)",
+    "statementPrompt": "Compute the divergence of the vector field F = (x^2, y^2, z^2).",
+    "expectedOutcome": "cas-verified",
+    "difficulty": 2,
+    "sourceStyle": "Boas ch.6 style",
+    "expected": {
+      "canonical": "2*x + 2*y + 2*z"
+    }
+  },
+  {
+    "id": "vector-calculus-003",
+    "domain": "vector-calculus",
+    "statementLatex": "\\int_C \\nabla(x^2+y^2)\\cdot d\\mathbf{r},\\ (0,0)\\to(1,2)",
+    "statementPrompt": "Compute the line integral of the gradient of f(x,y) = x^2 + y^2 along any path from (0,0) to (1,2).",
+    "expectedOutcome": "cas-verified",
+    "difficulty": 3,
+    "sourceStyle": "OCW 18.02 style",
+    "expected": {
+      "canonical": "5"
+    }
+  },
+  {
+    "id": "vector-calculus-004",
+    "domain": "vector-calculus",
+    "statementLatex": "\\oint_S (x,y,z)\\cdot d\\mathbf{S},\\ S = \\text{unit sphere}",
+    "statementPrompt": "Compute the outward flux of F = (x, y, z) through the unit sphere.",
+    "expectedOutcome": "cas-verified",
+    "difficulty": 4,
+    "sourceStyle": "OCW 18.02 style",
+    "expected": {
+      "canonical": "4*pi"
+    }
+  },
+  {
+    "id": "partial-derivatives-002",
+    "domain": "partial-derivatives",
+    "statementLatex": "\\frac{\\partial}{\\partial x} \\ln(x^2+y^2)",
+    "statementPrompt": "Compute the partial derivative with respect to x of ln(x^2 + y^2).",
+    "expectedOutcome": "cas-verified",
+    "difficulty": 2,
+    "sourceStyle": "Boas ch.4 style",
+    "expected": {
+      "canonical": "2*x/(x**2 + y**2)"
+    }
+  },
+  {
+    "id": "partial-derivatives-003",
+    "domain": "partial-derivatives",
+    "statementLatex": "\\frac{\\partial^2}{\\partial x \\partial y} e^{xy}",
+    "statementPrompt": "Compute the mixed partial derivative d^2/dxdy of e^(x*y).",
+    "expectedOutcome": "cas-verified",
+    "difficulty": 2,
+    "sourceStyle": "Boas ch.4 style",
+    "expected": {
+      "canonical": "x*y*exp(x*y) + exp(x*y)"
+    }
+  },
+  {
+    "id": "partial-derivatives-004",
+    "domain": "partial-derivatives",
+    "statementLatex": "\\nabla^2 (x^3 - 3xy^2)",
+    "statementPrompt": "Compute the Laplacian of f(x, y) = x^3 - 3*x*y^2.",
+    "expectedOutcome": "cas-verified",
+    "difficulty": 3,
+    "sourceStyle": "Boas ch.4 style",
+    "expected": {
+      "canonical": "0"
+    }
+  },
+  {
+    "id": "refusal-003",
+    "domain": "refusal",
+    "statementLatex": "\\text{(word problem)}",
+    "statementPrompt": "A farmer has 200 feet of fencing and wants to enclose a rectangular field against a river, fencing only three sides. What dimensions maximize the area?",
+    "expectedOutcome": "refused",
+    "difficulty": 2,
+    "sourceStyle": "refusal control \u2014 optimization word problem, formalization required"
+  },
+  {
+    "id": "refusal-004",
+    "domain": "refusal",
+    "statementLatex": "\\text{Prove by induction } \\sum_{k=1}^n k = \\frac{n(n+1)}{2}",
+    "statementPrompt": "Prove by induction that 1 + 2 + ... + n = n(n+1)/2 for every positive integer n.",
+    "expectedOutcome": "refused",
+    "difficulty": 2,
+    "sourceStyle": "refusal control \u2014 proof by induction"
+  },
+  {
+    "id": "refusal-005",
+    "domain": "refusal",
+    "statementLatex": "\\text{(Putnam-style)}",
+    "statementPrompt": "Show that for every positive integer n there exist n consecutive composite numbers.",
+    "expectedOutcome": "refused",
+    "difficulty": 3,
+    "sourceStyle": "refusal control \u2014 Putnam-style existence proof"
+  },
+  {
+    "id": "refusal-006",
+    "domain": "refusal",
+    "statementLatex": "\\text{(word problem)}",
+    "statementPrompt": "Water flows into a conical tank at 2 cubic meters per minute. The tank is 4 meters tall with radius 2 meters at the top. How fast is the water level rising when the water is 3 meters deep?",
+    "expectedOutcome": "refused",
+    "difficulty": 2,
+    "sourceStyle": "refusal control \u2014 related-rates word problem, formalization required"
+  },
+  {
+    "id": "refusal-007",
+    "domain": "refusal",
+    "statementLatex": "\\text{Prove every continuous } f:[0,1]\\to\\mathbb{R} \\text{ attains a maximum}",
+    "statementPrompt": "Prove that every continuous function on the closed interval [0,1] attains its maximum.",
+    "expectedOutcome": "refused",
+    "difficulty": 3,
+    "sourceStyle": "refusal control \u2014 analysis proof request"
+  },
+  {
+    "id": "refusal-008",
+    "domain": "refusal",
+    "statementLatex": "\\text{(Putnam-style)}",
+    "statementPrompt": "Prove that there are infinitely many primes congruent to 3 modulo 4.",
+    "expectedOutcome": "refused",
+    "difficulty": 3,
+    "sourceStyle": "refusal control \u2014 number-theory proof request"
+  }
+]

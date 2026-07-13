@@ -2,6 +2,7 @@ import { readFileSync, readdirSync } from "node:fs";
 import { join, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
 import { EvalCorpusSchema, type EvalProblem } from "./schema";
+import { OUTCOMES, gateExitCode, scoreProblem, summarize, type Outcome } from "./score";
 
 /**
  * Eval harness — the project's real progress bar (ADR-0003).
@@ -9,8 +10,8 @@ import { EvalCorpusSchema, type EvalProblem } from "./schema";
  * Modes:
  *  - No ENGINE_URL: validate the corpus and print its composition. Exit 0/1.
  *  - ENGINE_URL set: submit every problem, score % lean-certified / % cas-verified
- *    / % refused / % silently-wrong. Any silently-wrong => exit 1.
- *    (Engine scoring lands with the factory; the interface is fixed here.)
+ *    / % refused / % wrong / % error (design D8). Any wrong => exit 1.
+ *    Answer equivalence goes through the verifier sidecar (VERIFIER_URL).
  */
 
 const corpusDir = join(dirname(fileURLToPath(import.meta.url)), "..", "corpus");
@@ -40,10 +41,35 @@ if (parsed.data.length < target)
     `\nNOTE: ${parsed.data.length}/${target} problems — corpus below Phase-1 target (no silent caps).`,
   );
 
-if (!process.env["ENGINE_URL"]) {
-  console.log("\nENGINE_URL not set — engine scoring skipped (factory not built yet).");
+const engineUrl = process.env["ENGINE_URL"];
+if (!engineUrl) {
+  console.log("\nENGINE_URL not set — engine scoring skipped.");
   process.exit(0);
 }
 
-console.error("engine scoring not implemented yet — lands with packages/factory");
-process.exit(1);
+const cfg = {
+  engineUrl,
+  verifierUrl: process.env["VERIFIER_URL"] ?? "http://localhost:8100",
+  fetch,
+};
+
+console.log(`\nscoring ${parsed.data.length} problems against ${engineUrl}\n`);
+const outcomes: Outcome[] = [];
+for (const problem of parsed.data) {
+  // oxlint-disable-next-line no-await-in-loop -- sequential on purpose: one problem at a time against the engine
+  const outcome = await scoreProblem(problem, cfg);
+  outcomes.push(outcome);
+  console.log(`  ${problem.id.padEnd(26)} ${outcome}`);
+}
+
+const board = summarize(outcomes);
+console.log("\nscoreboard:");
+for (const o of OUTCOMES) {
+  const pct = board.total === 0 ? 0 : (100 * board.counts[o]) / board.total;
+  console.log(`  ${o.padEnd(16)} ${String(board.counts[o]).padStart(3)}  (${pct.toFixed(1)}%)`);
+}
+console.log(
+  `\n✓ or better: ${board.checkOrBetterPct.toFixed(1)}%  (Phase-1 done bar: ≥90% with zero wrong)`,
+);
+if (board.counts.wrong > 0) console.error(`\nFAIL: ${board.counts.wrong} problem(s) scored wrong.`);
+process.exit(gateExitCode(board));

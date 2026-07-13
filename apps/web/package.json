@@ -7,19 +7,31 @@
     "build": "next build",
     "start": "next start",
     "typecheck": "tsc --noEmit",
-    "test": "vitest run --passWithNoTests"
+    "test": "vitest run --passWithNoTests",
+    "predev": "node scripts/copy-katex.mjs",
+    "prebuild": "node scripts/copy-katex.mjs",
+    "test:e2e": "playwright test"
   },
   "dependencies": {
     "@math/core-domain": "workspace:*",
+    "@math/db": "workspace:*",
+    "@math/factory": "workspace:*",
+    "@math/machines": "workspace:^",
+    "@xstate/react": "^6.1.0",
+    "katex": "^0.17.0",
     "next": "^15.1.0",
     "react": "^19.0.0",
     "react-dom": "^19.0.0",
-    "@math/factory": "workspace:*",
-    "@math/db": "workspace:*",
-    "zod": "^3.24.0"
+    "xstate": "^5.19.0",
+    "zod": "^3.24.0",
+    "zustand": "^5.0.14"
   },
   "devDependencies": {
+    "@axe-core/playwright": "^4.12.1",
+    "@lhci/cli": "^0.15.1",
     "@next/bundle-analyzer": "^16.2.10",
+    "@playwright/test": "^1.61.1",
+    "@types/katex": "^0.16.8",
     "@types/node": "^22.0.0",
     "@types/react": "^19.0.0",
     "@types/react-dom": "^19.0.0",

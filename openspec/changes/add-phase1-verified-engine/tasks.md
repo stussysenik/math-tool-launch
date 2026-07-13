@@ -70,28 +70,43 @@ every commit. Do not touch anything outside a task's scope.
 
 ## 4. Walkthrough UI (depends on 3.4)
 
-- [ ] 4.1 Session machine (`packages/machines`): XState v5,
+- [x] 4.1 Session machine (`packages/machines`): XState v5,
       `idle → classifying → streaming → solved|refused|failed`, with tests for
       the failure/retry path. Verify: vitest.
-- [ ] 4.2 Walkthrough page: RSC/PPR shell + client stream island; KaTeX
+      (Done: packages/machines, 5 tests incl. retry-without-corruption and
+      step-ignored-while-refused.)
+- [x] 4.2 Walkthrough page: RSC/PPR shell + client stream island; KaTeX
       (fonts preloaded); fixed-size badge slots (zero CLS); refusal surface
       styled as guidance listing supported classes. Zustand (selectors) only
       for cross-cutting UI prefs; TanStack Query for any fetched (non-stream)
       data. Verify: Playwright — submit `differentiation-001` prompt against a
       mocked SSE route: steps appear sequentially, badges flip, no console
       errors; axe pass on the page.
-- [ ] 4.3 Lighthouse CI on the walkthrough page with a 20-step fixture chain:
+      (Done: 3 Playwright tests green — stream+badges+console-clean,
+      refusal-as-guidance, axe. KaTeX lazy-loaded (route 116 kB gz of 170);
+      fonts self-hosted + preloaded. TanStack Query deliberately deferred:
+      the page has no non-stream fetched data yet — wire it with the first
+      real fetch (corpus browser) rather than shipping an unused provider.)
+- [x] 4.3 Lighthouse CI on the walkthrough page with a 20-step fixture chain:
       perf ≥95, CLS = 0. Verify: `lhci` run in CI.
+      (Done: /walkthrough/fixture renders 20 steps via server-side KaTeX
+      (D4's static-replay path — client hydration swap was the CLS source);
+      lhci asserts perf ≥95 + CLS 0 on both URLs, passing locally; CI wiring
+      lands with 5.3.)
 
 ## 5. Eval scoring (depends on 3; the finish line)
 
-- [ ] 5.1 Implement `ENGINE_URL` mode in `eval/src/run.ts`: submit each
+- [x] 5.1 Implement `ENGINE_URL` mode in `eval/src/run.ts`: submit each
       problem, classify per spec (SymPy-equivalence via sidecar, refusal
       controls, `wrong`/`error`), print scoreboard, exit 1 on any `wrong`.
       Verify: vitest with mocked engine covering all five outcome classes.
-- [ ] 5.2 Grow corpus to ≥60 problems (original, Boas/Kreyszig/OCW-style,
+      (Done: eval/src/score.ts + 17 tests; equivalence via sidecar only;
+      honest refusals score `refused`, never `wrong`; gate = wrong>0.)
+- [x] 5.2 Grow corpus to ≥60 problems (original, Boas/Kreyszig/OCW-style,
       ≥10% refusal controls, every canonical form checked against SymPy
       locally before commit). Verify: `pnpm eval` (corpus mode) green.
+      (Done: 70 problems (18 seed + 52 new), 8 refusal controls (11.4%);
+      all 46 new non-refusal answers mechanically SymPy-confirmed, 0 padded.)
 - [ ] 5.3 CI workflow: `pnpm check` + verifier pytest + budget assert + eval
       corpus validation on every push; eval engine-scoring job wired (may be
       manually triggered until the verifier is deployed). Verify: CI green on

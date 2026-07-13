@@ -9,3 +9,7 @@ __pycache__/
 lean/.lake/
 .DS_Store
 *.tsbuildinfo
+apps/web/public/katex/
+apps/web/test-results/
+apps/web/playwright-report/
+**/.lighthouseci/
