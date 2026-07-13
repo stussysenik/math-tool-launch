@@ -13,13 +13,18 @@ every commit. Do not touch anything outside a task's scope.
       (Done: `@unocss/postcss` is ESM-only and Next requires CJS plugin
       resolution — fixed via `unocss.postcss.cjs` interop shim; badge
       shortcut rules verified present in built CSS.)
-- [ ] 1.2 Add Biome as formatter only (`biome format`); keep oxlint as linter;
+- [x] 1.2 Add Biome as formatter only (`biome format`); keep oxlint as linter;
       wire `format` + extend root `check`. Verify: `pnpm check`.
-- [ ] 1.3 Add `@next/bundle-analyzer` and a CI-runnable budget assert
+      (Done: `biome.json`; `format` + `format:check` scripts; root `check`
+      runs lint → format:check → typecheck → test.)
+- [x] 1.3 Add `@next/bundle-analyzer` and a CI-runnable budget assert
       (split budget per D7 amendment: shared shell ≤105 kB gzipped,
       walkthrough route ≤170 kB gzipped first-load). Verify: budget script
       passes on the current app and fails when threshold is set below
       current size.
+      (Done: `scripts/assert-bundle-budget.mjs` — shell 99.9 kB of 105,
+      walkthrough 116.3 kB of 170; fails when a budget is lowered under
+      current size.)
 
 ## 2. Verifier hardening (independent of 1; parallelizable)
 
