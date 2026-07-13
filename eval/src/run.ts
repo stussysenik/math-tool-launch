@@ -53,14 +53,36 @@ const cfg = {
   fetch,
 };
 
-console.log(`\nscoring ${parsed.data.length} problems against ${engineUrl}\n`);
-const outcomes: Outcome[] = [];
-for (const problem of parsed.data) {
-  // oxlint-disable-next-line no-await-in-loop -- sequential on purpose: one problem at a time against the engine
-  const outcome = await scoreProblem(problem, cfg);
-  outcomes.push(outcome);
-  console.log(`  ${problem.id.padEnd(26)} ${outcome}`);
-}
+/**
+ * Problems are independent, so the only reason to serialize them is provider
+ * pressure. Hosted endpoints queue rather than compute — an NVIDIA NIM call
+ * ranges 3–130 s for the same prompt — so serializing means waiting in line
+ * 350 times. A small worker pool overlaps the waiting; results are still
+ * collected by index, so the scoreboard does not depend on completion order.
+ * Default 1 keeps the old behaviour for rate-capped providers (Cerebras free
+ * allows 5 req/min, where concurrency only buys 429s).
+ */
+const concurrency = Math.max(1, Number(process.env["EVAL_CONCURRENCY"] ?? 1));
+
+console.log(
+  `\nscoring ${parsed.data.length} problems against ${engineUrl} (concurrency ${concurrency})\n`,
+);
+const outcomes: Outcome[] = Array.from({ length: parsed.data.length });
+let cursor = 0;
+let done = 0;
+const worker = async (): Promise<void> => {
+  for (let i = cursor++; i < parsed.data.length; i = cursor++) {
+    const problem = parsed.data[i]!;
+    // oxlint-disable-next-line no-await-in-loop -- this IS the pool: a worker takes the next problem only once its current one settles. Promise.all here would fire all 70 at the provider at once.
+    const outcome = await scoreProblem(problem, cfg);
+    outcomes[i] = outcome;
+    done += 1;
+    console.log(
+      `  [${String(done).padStart(3)}/${parsed.data.length}] ${problem.id.padEnd(26)} ${outcome}`,
+    );
+  }
+};
+await Promise.all(Array.from({ length: concurrency }, worker));
 
 const board = summarize(outcomes);
 console.log("\nscoreboard:");
