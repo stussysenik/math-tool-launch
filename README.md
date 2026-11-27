@@ -1,38 +1,26 @@
-# Verified Math Engine (working title)
+# math-tool-launch
 
-**It doesn't guess.** A math engine where every streamed step is CAS-checked
-before render, Lean-certified where mathematics allows, and honest where it
-can't verify. Phase 2 wraps a skill-DAG + FSRS memory loop around it.
+Math answers whose every step is CAS-checked before the UI renders it.
 
-## Read first
+**Reviewed 2026-11-27** · 2026-07-13 → 2026-07-14 · 16 commits
 
-1. `docs/adr/0001-product-thesis.mdx` — what this is and why (attempt 7; the
-   graveyard is documented)
-2. `docs/adr/0002` (stack/platform) · `docs/adr/0003` (verification ladder,
-   domain contract, eval bar)
-3. `docs/design/verifier-contract.mdx` — the claim-chain JSON contract,
-   mirrored by `packages/core-domain`
-4. `openspec/changes/add-phase1-verified-engine/` — the active implementation
-   spec (proposal, design, capability deltas, ordered tasks)
+- **What it is** — Next.js product surface plus a Python FastAPI verifier using SymPy and a deferred Lean sidecar
+- **Focus** — Streamed explanations that quietly assert false equations
+- **Learning outcome** — Read a worked solution confident each printed step already passed a symbolic check
+- **Innovation** — A claim-chain contract sits between generation and render; steps that fail verification are withheld, not softened
+- **Build** — one-day build, 16 commits
 
-## Layout
+## Screenshots / evidence
 
-```
-apps/web            Next.js App Router product surface
-apps/verifier       Python FastAPI: SymPy Tier-1, Lean Tier-2 sidecar
-packages/core-domain  Claim-chain Zod contract (tested)
-eval/               Corpus + harness — the project's real progress bar
-lean/               Lean 4 / Mathlib toolchain (deferred; see its README)
-docs/               ADRs + design docs (MDX)
-openspec/           Change proposals and specs
-```
+No captured visual surface — the only PNGs in the tree are SymPy dependency test fixtures
 
-## Commands
+## Run
 
 ```bash
-pnpm check   # oxlint + typecheck + tests
-pnpm eval    # validate corpus; with ENGINE_URL set, score the engine
+pnpm check
+pnpm eval
 ```
 
-The Phase-1 done bar: ≥90% of the eval corpus at ✓ CAS-verified or better,
-**zero silently-wrong answers**.
+## Details
+
+The done bar is ≥90% of the eval corpus at CAS-verified or better, with zero silently wrong answers. Set `ENGINE_URL` to score a live engine.
